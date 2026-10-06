@@ -1,0 +1,240 @@
+.checkout-address-information > h2 {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkout-address-information > h2 > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.checkout-add-address,
+.checkout-no-address button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid #bfe3cf;
+  border-radius: 8px;
+  background: #f5fbf7;
+  color: #0b8750;
+  font: 600 12px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.checkout-add-address:hover,
+.checkout-no-address button:hover {
+  background: #e7f6ed;
+}
+
+.checkout-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.checkout-address-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e3ebe7;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.checkout-address-card.selected {
+  border-color: #9dd6b5;
+  background: #f5fbf7;
+}
+
+.checkout-address-card.invalid {
+  border-color: #ead7d5;
+  background: #fffaf9;
+}
+
+.checkout-address-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.checkout-address-choice > input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 3px 0 0;
+  accent-color: #10975a;
+}
+
+.checkout-address-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #657989;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.checkout-address-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #304657;
+  font-size: 12px;
+}
+
+.checkout-address-title small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #eaf7f0;
+  color: #128451;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.checkout-address-copy > small {
+  color: #8695a0;
+}
+
+.checkout-address-copy > .checkout-address-invalid {
+  color: #bd4a43;
+  font-weight: 600;
+}
+
+.checkout-address-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.checkout-address-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #637988;
+  font: 500 10px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.checkout-address-actions button:hover {
+  border-color: #dce9e2;
+  background: #f2f8f4;
+  color: #087c48;
+}
+
+.checkout-address-actions button:last-child:hover {
+  border-color: #f1d5d2;
+  background: #fff5f4;
+  color: #c94740;
+}
+
+.checkout-address-coordinates {
+  margin: -3px 14px 0;
+  color: #8a9aa5;
+  font-size: 10px;
+}
+
+.checkout-delivery-estimate {
+  margin: 9px 12px 12px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #eef8f3;
+  color: #27724e;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.checkout-delivery-estimate.error {
+  background: #fff5f3;
+  color: #b54840;
+}
+
+.checkout-no-address {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  color: #748694;
+  font-size: 12px;
+}
+
+.checkout-no-address > svg {
+  color: #10975a;
+}
+
+.checkout-no-address > span {
+  flex: 1 1 180px;
+}
+
+.checkout-note-fields {
+  padding: 12px 0 0;
+}
+
+.checkout-delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  color: #617384;
+  font-size: 13px;
+}
+
+.checkout-delivery-row strong {
+  color: #354a5b;
+  font-size: 13px;
+}
+
+.place-order-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-width: 560px) {
+  .checkout-address-information > h2 {
+    align-items: flex-start;
+  }
+
+  .checkout-add-address {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .checkout-address-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .checkout-address-actions {
+    align-self: flex-end;
+  }
+}

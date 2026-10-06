@@ -1,53 +1,71 @@
 // CashBook.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import '../../style/pos.css';
-import { FaSearch, FaUpload, FaSave, FaTimes } from "react-icons/fa";
+import { FaSearch, FaUpload } from "react-icons/fa";
+import api from "../../services/api";
 
 const CashBook = () => {
   const [selectedVoucher, setSelectedVoucher] = useState(null);
-  const [editMode, setEditMode] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // State để chỉnh sửa
-  const [editedData, setEditedData] = useState({
-    description: '',
-    reference: '',
-  });
+  useEffect(() => {
+    const fetchPosOrders = async () => {
+      try {
+        const response = await api.get('/orders/pos-orders');
+        setOrders(response.data?.data || []);
+      } catch (requestError) {
+        console.error('Không thể tải sổ quỹ POS:', requestError);
+        setError(requestError.response?.data?.message || 'Không thể tải dữ liệu sổ quỹ');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const vouchers = [
-    {
-      id: 'RVN00001',
-      date: '04/04/2026 14:41',
-      amount: 4344439,
-      type: 'receipt',
-      reason: 'Thu tiền hoàn trả từ NCC',
-      branch: 'Cửa hàng chính',
-      supplier: 'Nhà cung cấp',
-      description: '343',
-      reference: '',
-    },
-  ];
+    fetchPosOrders();
+  }, []);
 
-  const totalReceipt = vouchers.reduce((sum, v) => sum + v.amount, 0);
-  const totalPayment = 0;
+  const filteredOrders = useMemo(() => orders.filter((order) => {
+    const keyword = search.trim().toLowerCase();
+    const orderDate = new Date(order.createdAt);
+    const dateValue = orderDate.toISOString().slice(0, 10);
+
+    const matchesSearch = !keyword || [
+      order._id,
+      order.customerName,
+      order.phone,
+    ].some((value) => String(value || '').toLowerCase().includes(keyword));
+
+    return matchesSearch &&
+      (!fromDate || dateValue >= fromDate) &&
+      (!toDate || dateValue <= toDate);
+  }), [orders, search, fromDate, toDate]);
+
+  // Dùng đúng toàn bộ danh sách đơn POS như trang Tra cứu đơn hàng.
+  const vouchers = filteredOrders;
+
+  const openingBalance = 0;
+  const salesIncome = vouchers.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+  const otherIncome = 0;
+  const cashExpenses = 0;
+  const refunds = 0;
+  const deposits = 0;
+  const withdrawals = 0;
+  const closingBalance = openingBalance + salesIncome + otherIncome + deposits - cashExpenses - refunds - withdrawals;
 
   const formatCurrency = (amount) => {
     return amount.toLocaleString('vi-VN') + 'đ';
   };
 
-  // Khi click vào voucher → load dữ liệu vào form chỉnh sửa
   const handleSelectVoucher = (voucher) => {
     setSelectedVoucher(voucher);
-    setEditedData({
-      description: voucher.description || '',
-      reference: voucher.reference || '',
-    });
-    setEditMode(false);
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setEditedData(prev => ({ ...prev, [name]: value }));
-  };
+  const formatDate = (date) => new Date(date).toLocaleString('vi-VN');
 
   return (
     <div className="cash-book-container">
@@ -60,59 +78,64 @@ const CashBook = () => {
             <input
               type="text"
               placeholder="Tìm kiếm đơn hàng (tên, khách hàng, mã...)"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
           <div className="cash-book__row">
-            <input type="date" defaultValue="2026-04-01" />
+            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
             <span>→</span>
-            <input type="date" defaultValue="2026-04-04" />
-            <select>
-              <option>Chọn kênh</option>
-              <option>POS</option>
-              <option>Online</option>
-            </select>
+            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+            <span className="cash-book-channel-label">POS</span>
           </div>
         </div>
 
-        {/* Totals */}
-        <div className="cash-book-totals">
-          <div className="cash-book-total-card cash-book-receipt">
-            <div className="cash-book-total-icon">↓</div>
-            <div className="cash-book-total-label">Tổng thu</div>
-            <div className="cash-book-total-amount">
-              {formatCurrency(totalReceipt)}
+        {/* Tổng hợp sổ quỹ theo dữ liệu POS */}
+        <div className="cash-book-summary">
+          {[
+            ['Số dư đầu kỳ', openingBalance],
+            ['Thu từ bán hàng', salesIncome],
+            ['Thu khác', otherIncome],
+            ['Chi tiền', cashExpenses],
+            ['Hoàn tiền', refunds],
+            ['Nộp tiền vào quỹ', deposits],
+            ['Rút tiền khỏi quỹ', withdrawals],
+            ['Số dư cuối kỳ', closingBalance],
+          ].map(([label, amount]) => (
+            <div
+              key={label}
+              className={`cash-book-summary-row ${label === 'Số dư cuối kỳ' ? 'cash-book-summary-total' : ''}`}
+            >
+              <span>{label}</span>
+              <strong>{formatCurrency(amount)}</strong>
             </div>
-          </div>
-
-          <div className="cash-book-total-card cash-book-payment">
-            <div className="cash-book-total-icon">↑</div>
-            <div className="cash-book-total-label">Tổng chi</div>
-            <div className="cash-book-total-amount">
-              {formatCurrency(totalPayment)}
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Voucher List */}
         <div className="cash-book-voucher-list">
-          {vouchers.length === 0 ? (
-            <div className="cash-book-empty-list">Chưa có sổ quỹ nào</div>
+          {loading ? (
+            <div className="cash-book-empty-list">Đang tải dữ liệu...</div>
+          ) : error ? (
+            <div className="cash-book-empty-list">{error}</div>
+          ) : vouchers.length === 0 ? (
+            <div className="cash-book-empty-list">Chưa có đơn POS nào</div>
           ) : (
             vouchers.map((voucher) => (
               <div
-                key={voucher.id}
+                key={voucher._id}
                 onClick={() => handleSelectVoucher(voucher)}
                 className={`cash-book-voucher-item ${
-                  selectedVoucher?.id === voucher.id ? 'cash-book-voucher-active' : ''
+                  selectedVoucher?._id === voucher._id ? 'cash-book-voucher-active' : ''
                 }`}
               >
                 <div className="cash-book-voucher-header">
-                  <div className="cash-book-voucher-id">{voucher.id}</div>
-                  <div className="cash-book-voucher-date">{voucher.date}</div>
+                  <div className="cash-book-voucher-id">#{voucher._id.slice(-10)}</div>
+                  <div className="cash-book-voucher-date">{formatDate(voucher.createdAt)}</div>
                 </div>
                 <div className="cash-book-voucher-amount">
-                  {formatCurrency(voucher.amount)}
+                  {formatCurrency(voucher.totalPrice)}
                 </div>
               </div>
             ))
@@ -123,8 +146,8 @@ const CashBook = () => {
         <div className="cash-book-footer">
           <button className="cash-book-create-btn">• Tạo phiếu</button>
           <div className="cash-book-pagination">
-            Tổng 1 phiếu
-            <div className="cash-book-page-number">1</div>
+            Tổng {vouchers.length} giao dịch POS
+            <div className="cash-book-page-number">{vouchers.length ? 1 : 0}</div>
           </div>
         </div>
       </div>
@@ -134,26 +157,10 @@ const CashBook = () => {
         {selectedVoucher ? (
           <div className="cash-book-detail-wrapper">
             <div className="cash-book-detail-card">
-              {/* Header với 2 nút */}
               <div className="cash-book-detail-header">
                 <div>
-                  <div className="cash-book-detail-id">{selectedVoucher.id}</div>
-                  <span className="cash-book-type-badge">Phiếu thu</span>
-                </div>
-
-                <div className="cash-book-header-actions">
-                  <button 
-                    className="cash-book-action-btn save-btn"
-                    onClick={() => setEditMode(!editMode)}
-                  >
-                    <FaSave /> {editMode ? 'Lưu' : 'Chỉnh sửa'}
-                  </button>
-                  <button 
-                    className="cash-book-action-btn cancel-btn"
-                    onClick={() => setEditMode(false)}
-                  >
-                    <FaTimes /> Hủy
-                  </button>
+                  <div className="cash-book-detail-id">#{selectedVoucher._id.slice(-10)}</div>
+                  <span className="cash-book-type-badge">Đơn POS</span>
                 </div>
               </div>
 
@@ -161,17 +168,17 @@ const CashBook = () => {
                 <div className="cash-book-info-grid">
                   <div>
                     <div className="cash-book-label">Chi nhánh nhận</div>
-                    <div className="cash-book-value">📍 {selectedVoucher.branch}</div>
+                    <div className="cash-book-value">📍 Cửa hàng chính</div>
                   </div>
                   <div>
                     <div className="cash-book-label">Ngày nhận tiền</div>
-                    <div className="cash-book-value">04/04/2026</div>
+                    <div className="cash-book-value">{formatDate(selectedVoucher.createdAt)}</div>
                   </div>
                 </div>
 
                 <div>
                   <div className="cash-book-label">Lý do</div>
-                  <div className="cash-book-value">{selectedVoucher.reason}</div>
+                  <div className="cash-book-value">Bán hàng tại máy POS</div>
                 </div>
 
                 {/* Thông tin chung */}
@@ -182,41 +189,23 @@ const CashBook = () => {
                     <div className="cash-book-supplier-info">
                       <div className="cash-book-avatar">👤</div>
                       <div>
-                        <div className="cash-book-supplier-name">Nhà cung cấp</div>
-                        <div className="cash-book-supplier-id">------</div>
+                        <div className="cash-book-supplier-name">{selectedVoucher.customerName || 'Khách tại quầy'}</div>
+                          <div className="cash-book-supplier-id">{selectedVoucher.phone || 'Không có số điện thoại'}</div>
                       </div>
                     </div>
                     <div className="cash-book-amount-right">
                       <div className="cash-book-big-amount">
-                        {formatCurrency(selectedVoucher.amount)}
+                        {formatCurrency(selectedVoucher.totalPrice)}
                       </div>
-                      <div className="cash-book-currency-label">Tiền mặt</div>
+                      <div className="cash-book-currency-label">Thanh toán MoMo</div>
                     </div>
                   </div>
 
-                  {/* Diễn giải - có thể chỉnh sửa */}
                   <div className="cash-book-description">
-                    <div className="cash-book-label">Diễn giải</div>
-                    <textarea
-                      name="description"
-                      className="cash-book-input"
-                      value={editedData.description}
-                      onChange={handleInputChange}
-                      placeholder="Nhập diễn giải..."
-                    />
-                  </div>
-
-                  {/* Tham chiếu - có thể chỉnh sửa */}
-                  <div className="cash-book-reference">
-                    <div className="cash-book-label">Tham chiếu</div>
-                    <input
-                      type="text"
-                      name="reference"
-                      className="cash-book-input"
-                      value={editedData.reference}
-                      onChange={handleInputChange}
-                      placeholder="Nhập tham chiếu..."
-                    />
+                    <div className="cash-book-label">Trạng thái thanh toán</div>
+                    <div className="cash-book-value">
+                      {selectedVoucher.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                    </div>
                   </div>
                 </div>
 

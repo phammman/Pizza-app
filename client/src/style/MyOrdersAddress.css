@@ -1,0 +1,43 @@
+.mo-edit-address-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mo-edit-address-row .mo-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mo-edit-add-address {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid #bfe3cf;
+  border-radius: 9px;
+  background: #f5fbf7;
+  color: #0b8750;
+  font: 600 12px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.mo-edit-add-address:hover {
+  background: #e7f6ed;
+}
+
+.mo-edit-address-summary {
+  color: #8191a0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .mo-edit-address-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

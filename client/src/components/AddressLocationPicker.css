@@ -1,0 +1,390 @@
+.address-location-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.address-search-label {
+  color: #43596a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.address-search-wrap {
+  position: relative;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: #718596;
+}
+
+.address-search-wrap > svg {
+  position: absolute;
+  left: 13px;
+  z-index: 1;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.address-search-wrap > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px 0 38px;
+  border: 1px solid #dce8e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #263b4b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.address-search-wrap > input:focus {
+  border-color: #14965b;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(20, 150, 91, 0.1);
+}
+
+.address-search-loading {
+  position: absolute;
+  right: 12px;
+  color: #8193a2;
+  font-size: 11px;
+}
+
+.address-suggestions {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  z-index: 1200;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #e1ebe5;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(25, 56, 43, 0.14);
+  list-style: none;
+}
+
+.address-suggestions button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #405667;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.address-suggestions button:hover {
+  background: #edf8f2;
+  color: #087c48;
+}
+
+.address-suggestions button svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #15965b;
+}
+
+.address-suggestions button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.address-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #7c8e9b;
+  font-size: 11px;
+}
+
+.address-map-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid #dce9e2;
+  border-radius: 8px;
+  background: #f4faf6;
+  color: #0b8750;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.address-map-toolbar button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.address-map {
+  z-index: 0;
+  width: 100%;
+  height: 280px;
+  border: 1px solid #dfe9e5;
+  border-radius: 11px;
+  background: #edf3ef;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.address-map-error,
+.address-map-coordinates {
+  margin: 0;
+  color: #8293a1;
+  font-size: 11px;
+}
+
+.address-map-error {
+  color: #bb4a43;
+}
+
+.delivery-address-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(19, 34, 39, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.delivery-address-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 760px);
+  max-height: calc(100vh - 36px);
+  overflow: hidden;
+  border: 1px solid #e5eee9;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(22, 43, 48, 0.22);
+}
+
+.delivery-address-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #eaf0ed;
+}
+
+.delivery-address-dialog-header > span {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf7f0;
+  color: #10975a;
+}
+
+.delivery-address-dialog-header > div {
+  min-width: 0;
+}
+
+.delivery-address-dialog-header h2 {
+  margin: 0;
+  color: #263b4b;
+  font-size: 18px;
+}
+
+.delivery-address-dialog-header p {
+  margin: 4px 0 0;
+  color: #8191a0;
+  font-size: 11px;
+}
+
+.delivery-address-dialog-header > button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  margin-left: auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #81919e;
+  cursor: pointer;
+}
+
+.delivery-address-dialog-header > button:hover {
+  background: #f1f6f3;
+}
+
+.delivery-address-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 17px 20px 20px;
+}
+
+.delivery-address-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.delivery-address-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #43596a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-address-fields input,
+.delivery-address-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #dfe9e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #304657;
+  font: 13px 'Be Vietnam Pro', sans-serif;
+}
+
+.delivery-address-fields input:focus,
+.delivery-address-fields textarea:focus {
+  border-color: #14965b;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(20, 150, 91, 0.1);
+}
+
+.delivery-address-fields textarea {
+  resize: vertical;
+}
+
+.delivery-address-wide {
+  grid-column: 1 / -1;
+}
+
+.delivery-address-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: #4d6474;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.delivery-address-default input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #10975a;
+}
+
+.delivery-address-error {
+  margin: -5px 0 0;
+  color: #c43f39;
+  font-size: 12px;
+}
+
+.delivery-address-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 13px;
+  border-top: 1px solid #edf1ef;
+}
+
+.delivery-address-form-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 118px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font: 600 12px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.delivery-address-cancel {
+  border: 1px solid #dce6e1;
+  background: #fff;
+  color: #596e7d;
+}
+
+.delivery-address-save {
+  border: 1px solid #10975a;
+  background: #10975a;
+  color: #fff;
+}
+
+.delivery-address-save:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 560px) {
+  .address-map {
+    height: 220px;
+  }
+
+  .address-map-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delivery-address-overlay {
+    align-items: flex-start;
+    padding: 10px;
+    overflow-y: auto;
+  }
+
+  .delivery-address-dialog {
+    max-height: calc(100vh - 20px);
+    border-radius: 14px;
+  }
+
+  .delivery-address-dialog-header {
+    padding: 14px;
+  }
+
+  .delivery-address-form {
+    padding: 14px;
+  }
+
+  .delivery-address-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .delivery-address-wide {
+    grid-column: auto;
+  }
+
+  .delivery-address-form-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+}

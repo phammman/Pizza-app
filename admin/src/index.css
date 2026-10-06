@@ -20,15 +20,34 @@ html, body {
 
 .sidebar{
     position: fixed;
-    top: 0;
+    top: 60px;
     left: 0;
     width:270px; /* chỉ giữ 1 width */
-    height:100vh;
+    height:calc(100vh - 60px);
     background:#001331;
     color:white;
     padding:20px;
     overflow-y: auto;
-    margin-top:60px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #64748b #001331;
+}
+
+.sidebar::-webkit-scrollbar{
+    width:8px;
+}
+
+.sidebar::-webkit-scrollbar-track{
+    background:#001331;
+}
+
+.sidebar::-webkit-scrollbar-thumb{
+    background:#64748b;
+    border-radius:4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover{
+    background:#94a3b8;
 }
 .sidebar h2{
     font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
@@ -219,6 +238,5 @@ hr{
     /* min-height:1000px; */
     margin-left:270px;
 }
-
 
 

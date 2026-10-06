@@ -1,18 +1,118 @@
-import { products } from "../data/products"
-import ProductCard from "../components/ProductCard"
+import { useEffect, useState } from "react";
+import api from "../services/api";
+import ProductCard from "../components/ProductCard";
+import SkeletonCard from "../components/SkeletonCard";
 
-export default function Pasta({title}){
-    const pastaProducts = products.filter(p => p.category==="pasta")
+export default function Pasta() {
+  const [products, setProducts] = useState([]);
+  const [initialLoad, setInitialLoad] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-    return(
-        <div className="productList">
-            <h2>Mì Ý</h2>
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchInput), 400);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
-            <div className="product-list">
-                {pastaProducts.map(p => (
-                    <ProductCard key={p.id} product={p}/>
-                ))}
-            </div>
+  // Reset page khi search/sort thay đổi
+  useEffect(() => {
+    setPage(1);
+  }, [search, sort]);
+
+  // Fetch products
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setIsFetching(true);
+        const res = await api.get(
+          `/products?category=pasta&search=${search}&page=${page}&limit=8&sort=${sort}`
+        );
+        setProducts(res.data.data);
+        setTotalPages(res.data.pagination.totalPages);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsFetching(false);
+        setInitialLoad(false);
+      }
+    };
+
+    fetchProducts();
+  }, [search, sort, page]);
+
+  return (
+    <>
+      <div className="productList">
+
+        {/* TITLE + SORT */}
+        <div className="title-search">
+          <h2>Mỳ ý</h2>
+
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="">Sắp xếp</option>
+            <option value="price_asc">Giá tăng dần</option>
+            <option value="price_desc">Giá giảm dần</option>
+            <option value="newest">Mới nhất</option>
+          </select>
         </div>
-    )
+
+        {/* PRODUCT LIST */}
+        <div className={`product-list ${isFetching && !initialLoad ? "loading" : ""}`}>
+
+          {/* SKELETON — chỉ hiện lần đầu */}
+          {initialLoad &&
+            Array.from({ length: 8 }).map((_, index) => (
+              <SkeletonCard key={index} />
+            ))}
+
+          {/* EMPTY */}
+          {!initialLoad && !isFetching && products.length === 0 && (
+            <div className="empty-state">
+              <img
+                src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
+                alt=""
+              />
+              <h3>Không tìm thấy sản phẩm</h3>
+              <p>Hãy thử lại nhé</p>
+            </div>
+          )}
+
+          {/* PRODUCTS — giữ data cũ khi chuyển trang */}
+          {!initialLoad &&
+            products.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+        </div>
+      </div>
+
+      {/* PAGINATION */}
+      <div className="pagination">
+        <button
+          disabled={page === 1 || isFetching}
+          onClick={() => setPage(page - 1)}
+        >
+          Prev
+        </button>
+
+        <span>
+          Trang {page} / {totalPages}
+        </span>
+
+        <button
+          disabled={page === totalPages || isFetching}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+      </div>
+    </>
+  );
 }

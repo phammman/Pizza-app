@@ -1,101 +1,179 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "../style/dashboard.css";
+import api from "../services/api";
 
-import { 
-  FaMoneyBillWave, 
-  FaClipboardList, 
-  FaUsers, 
-  FaPizzaSlice, 
-  FaExclamationTriangle 
-} from 'react-icons/fa';
+import {
+  FaMoneyBillWave,
+  FaClipboardList,
+  FaUsers,
+  FaPizzaSlice,
+  FaExclamationTriangle,
+} from "react-icons/fa";
+
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 
 export default function Dashboard() {
+
+  const [stats, setStats] = useState(null);
+
+  // =========================
+  // FETCH DASHBOARD
+  // =========================
+  const fetchDashboard = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await api.get("/dashboard/stats", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setStats(res.data.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  if (!stats) return <h2>Loading...</h2>;
+
   return (
+
     <div className="dashboard-wrapper">
+
+      {/* HEADER */}
       <div className="dashboard-header">
         <h2>Tổng quan cửa hàng</h2>
-        <p className="dashboard-date">Cập nhật hôm nay • 04/04/2026</p>
+        <p className="dashboard-date">
+          Cập nhật hôm nay •{" "}
+          {new Date().toLocaleDateString("vi-VN")}
+        </p>
       </div>
 
-      {/* Hàng 1: 4 KPI Cards */}
+      {/* KPI */}
       <div className="kpi-grid">
+
         <div className="kpi-card green">
           <FaMoneyBillWave className="kpi-icon" />
           <div>
-            <p className="kpi-label">Doanh thu hôm nay</p>
-            <h3 className="kpi-value">6.500.000đ</h3>
+            <p className="kpi-label">Tổng doanh thu</p>
+            <h3 className="kpi-value">
+              {Number(stats.revenue || 0).toLocaleString("vi-VN")}đ
+            </h3>
           </div>
-          <p className="kpi-change positive">↑ 12% so với hôm qua</p>
+          <p className="kpi-change positive">Tổng doanh thu hệ thống</p>
         </div>
 
         <div className="kpi-card blue">
           <FaClipboardList className="kpi-icon" />
           <div>
-            <p className="kpi-label">Đơn hàng hôm nay</p>
-            <h3 className="kpi-value">58</h3>
+            <p className="kpi-label">Tổng đơn hàng</p>
+            <h3 className="kpi-value">{stats.totalOrders}</h3>
           </div>
-          <p className="kpi-change positive">↑ 8 đơn</p>
+          <p className="kpi-change positive">Đơn hàng đã tạo</p>
         </div>
 
         <div className="kpi-card orange">
           <FaUsers className="kpi-icon" />
           <div>
-            <p className="kpi-label">Khách hàng mới</p>
-            <h3 className="kpi-value">18</h3>
+            <p className="kpi-label">Người dùng</p>
+            <h3 className="kpi-value">{stats.totalUsers}</h3>
           </div>
-          <p className="kpi-change positive">+4 so với tuần trước</p>
+          <p className="kpi-change positive">Tài khoản đã đăng ký</p>
         </div>
 
         <div className="kpi-card rose">
           <FaPizzaSlice className="kpi-icon" />
           <div>
-            <p className="kpi-label">Sản phẩm đang bán</p>
-            <h3 className="kpi-value">72</h3>
+            <p className="kpi-label">Sản phẩm</p>
+            <h3 className="kpi-value">{stats.totalProducts}</h3>
           </div>
-          <p className="kpi-change">12 món sắp hết</p>
+          <p className="kpi-change">Đang hoạt động</p>
         </div>
+
       </div>
 
-      {/* Hàng 2: Doanh thu tuần này */}
+      {/* REVENUE CHART */}
       <div className="section-card revenue-section">
+
         <div className="section-header">
-          <h2>Doanh thu tuần này</h2>
+          <h2>Doanh thu 7 ngày gần đây</h2>
           <select className="month-select">
-            <option>Tháng 4/2026</option>
+            <option>7 ngày gần đây</option>
           </select>
         </div>
-        <div className="weekdays">
-          <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>T8</span>
+
+        <div style={{ width: "100%", height: "350px", marginTop: "20px" }}>
+          <ResponsiveContainer>
+            <BarChart data={stats.revenueByDay || []}>
+
+              <CartesianGrid strokeDasharray="3 3" />
+
+              <XAxis dataKey="day" />
+
+              <YAxis
+                tickFormatter={(value) =>
+                  value >= 1000000
+                    ? `${(value / 1000000).toFixed(1)}tr`
+                    : `${(value / 1000).toFixed(0)}k`
+                }
+              />
+
+              <Tooltip
+                formatter={(value) =>
+                  `${Number(value).toLocaleString("vi-VN")}đ`
+                }
+                labelFormatter={(label) => `Ngày ${label}`}
+              />
+
+              <Bar
+                dataKey="revenue"
+                fill="#ff6a7a"
+                radius={[8, 8, 0, 0]}
+              />
+
+            </BarChart>
+          </ResponsiveContainer>
         </div>
-        <div className="chart-container">
-          {[40, 70, 55, 85, 65, 50, 78].map((h, i) => (
-            <div key={i} className="bar-wrapper">
-              <div className="bar" style={{ height: `${h}%` }}></div>
-            </div>
-          ))}
-        </div>
+
       </div>
 
-      {/* Hàng 3: Cảnh báo + Đơn hàng mới nhất */}
+      {/* BOTTOM */}
       <div className="bottom-row">
-        {/* Cảnh báo */}
+
+        {/* WARNING */}
         <div className="section-card warning-section">
+
           <div className="warning-header">
             <FaExclamationTriangle className="warning-icon" />
-            <h2>Cảnh báo</h2>
+            <h2>Thông báo hệ thống</h2>
           </div>
+
           <ul className="warning-list">
-            <li>Phô mai Mozzarella sắp hết (còn 2kg)</li>
-            <li>Bột mì chỉ còn 15% mức an toàn</li>
-            <li>2 đơn hàng đang trễ thời gian</li>
+            <li>Có {stats.totalOrders} đơn hàng trong hệ thống</li>
+            <li>Có {stats.totalProducts} sản phẩm đang bán</li>
+            <li>Có {stats.totalUsers} người dùng đã đăng ký</li>
           </ul>
+
         </div>
 
-        {/* Đơn hàng mới nhất */}
+        {/* LATEST ORDERS */}
         <div className="section-card orders-section">
+
           <div className="section-header">
             <h2>Đơn hàng mới nhất</h2>
-            <button className="view-all-btn">Xem tất cả →</button>
+            <Link to="/orders" className="view-all-btn">
+              Xem tất cả →
+            </Link>
           </div>
 
           <table className="orders-table">
@@ -103,30 +181,44 @@ export default function Dashboard() {
               <tr>
                 <th>Mã đơn</th>
                 <th>Khách hàng</th>
-                <th>Món chính</th>
+                <th>Tổng tiền</th>
                 <th>Thời gian</th>
                 <th>Trạng thái</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td className="order-id">#101</td>
-                <td>Nguyễn Văn Minh</td>
-                <td>Pizza bò đặc biệt</td>
-                <td className="time">14:32</td>
-                <td><span className="status success">Đã giao</span></td>
-              </tr>
-              <tr>
-                <td className="order-id">#102</td>
-                <td>Trần Thị Hà</td>
-                <td>Mì ý sốt kem</td>
-                <td className="time">14:15</td>
-                <td><span className="status processing">Đang chuẩn bị</span></td>
-              </tr>
+              {stats.latestOrders?.map((order) => (
+                <tr key={order._id}>
+
+                  <td className="order-id">#{order._id.slice(-5)}</td>
+
+                  <td>{order.user?.name || order.customerName}</td>
+
+                  <td>
+                    {Number(order.totalPrice || 0).toLocaleString("vi-VN")}đ
+                  </td>
+
+                  <td className="time">
+                    {new Date(order.createdAt).toLocaleString("vi-VN")}
+                  </td>
+
+                  <td>
+                    <span className={`status ${order.status}`}>
+                      {order.status}
+                    </span>
+                  </td>
+
+                </tr>
+              ))}
             </tbody>
           </table>
+
         </div>
+
       </div>
+
     </div>
+
   );
+
 }

@@ -1,57 +1,68 @@
-import { products } from "../data/products";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+import ProductCard from "../components/ProductCard";
+import SkeletonCard from "../components/SkeletonCard";
+import { isPromotionActive } from "../untils/promotion";
 
-export default function Promotion(){
-    const promotionProducts = products.filter(
-        p => p.category === "promotion"
-    );
-    return(
-        <>
-            <PromotionList 
-                title="Các khuyến mãi và combo" 
-                product={promotionProducts} 
-            />
-        </>
-    )
-}
+export default function Promotion() {
+  const navigate = useNavigate();
 
-function PromotionList({title, product}) {
-    return(
-        <>
-            <div className="promotionList">
-                <h2>{title}</h2>
-                <div>
-                    {product.map((product) => (
-                        <PromotionCard 
-                            key={product.id} 
-                            product={product}
-                        />
-                    ))}
-                </div>
-            </div>
-        </>
-    )
-}
+  const [promoProducts, setPromoProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-function PromotionCard({product}) {
-    return(
-        <>
-            <div className="Promotion-container">
-                <div className="Promotion-content">
-                    <img 
-                        src={product.image} 
-                        alt="Promotion"
-                    />
-                    <div className="Promotion-details">
-                        <h3>{product.name}</h3>
-                        <p>{product.description}</p>
-                        <div className="promotion-price">
-                        <button>
-                            Xem chi tiết
-                        </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
-    )
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchPromoProducts = async () => {
+      try {
+        setLoading(true);
+
+        const res = await api.get("/products?limit=1000");
+
+        const products = res.data?.data || [];
+
+        // Chỉ hiển thị sản phẩm có khuyến mãi ĐANG CÒN HIỆU LỰC
+        // (nằm trong khoảng startDate -> endDate). Khuyến mãi đã hết hạn
+        // sẽ không xuất hiện ở đây và giá sẽ tự trở về giá gốc.
+        const active = products.filter((p) => isPromotionActive(p.promotion));
+
+        if (isMounted) setPromoProducts(active);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchPromoProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div className="promotionList">
+      <h2>Khuyến mãi hot</h2>
+
+      {loading ? (
+        <div className="product-list loading">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <SkeletonCard key={index} />
+          ))}
+        </div>
+      ) : promoProducts.length > 0 ? (
+        <div className="product-list">
+          {promoProducts.map((product) => (
+            <ProductCard key={product._id} product={product} />
+          ))}
+        </div>
+      ) : (
+        <p style={{ margin: "0 5% 5%", color: "#888" }}>
+          Hiện chưa có sản phẩm nào đang khuyến mãi. Quay lại sau nhé!
+        </p>
+      )}
+    </div>
+  );
 }

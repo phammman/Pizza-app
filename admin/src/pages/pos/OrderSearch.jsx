@@ -1,30 +1,45 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import '../../style/pos.css';
 import { FaSearch } from "react-icons/fa";
+import api from "../../services/api";
 
 function OrderSearch() {
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Dữ liệu demo
-  const orders = [
-    {
-      id: "1001",
-      date: "05/04/2026 16:15",
-      total: 1422222,
-      createdBy: "Em chỉ test web thôi lên đừng gọi điện nhé",
-      responsible: "Em chỉ test web thôi lên đừng gọi điện nhé",
-      items: [
-        { name: "Ngựa", qty: 1, price: 222222, total: 222222 },
-        { name: "bánh", qty: 6, price: 200000, total: 1200000 },
-      ]
-    }
-  ];
+  useEffect(() => {
+    const fetchPosOrders = async () => {
+      try {
+        const response = await api.get("/orders/pos-orders");
+        setOrders(response.data?.data || []);
+      } catch (requestError) {
+        console.error("Không thể tải đơn POS:", requestError);
+        setError(requestError.response?.data?.message || "Không thể tải đơn hàng POS");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPosOrders();
+  }, []);
 
   const filteredOrders = orders.filter(order =>
-    order.id.includes(search) || 
-    order.createdBy.toLowerCase().includes(search.toLowerCase())
+    order._id.toLowerCase().includes(search.toLowerCase()) ||
+    (order.customerName || "").toLowerCase().includes(search.toLowerCase()) ||
+    (order.phone || "").includes(search)
   );
+
+  const formatDate = (date) => new Date(date).toLocaleString("vi-VN");
+  const formatCurrency = (value) => (value || 0).toLocaleString("vi-VN");
+  const getProductImage = (item) => {
+    const image = item.image || item.product?.image;
+    if (!image) return "";
+    if (/^(https?:|data:|blob:)/i.test(image)) return image;
+    return `http://localhost:5000/${image.replace(/^\//, "")}`;
+  };
 
   return (
     <div className="order-search-container">
@@ -54,20 +69,24 @@ function OrderSearch() {
         </div>
 
         <div className="cash-book-voucher-list">
-          {filteredOrders.map((order) => (
+          {loading ? (
+            <div className="cash-book-empty-main">Đang tải đơn hàng...</div>
+          ) : error ? (
+            <div className="cash-book-empty-main">{error}</div>
+          ) : filteredOrders.map((order) => (
             <div
-              key={order.id}
+              key={order._id}
               onClick={() => setSelectedOrder(order)}
               className={`cash-book-voucher-item ${
-                selectedOrder?.id === order.id ? 'cash-book-voucher-active' : ''
+                selectedOrder?._id === order._id ? 'cash-book-voucher-active' : ''
               }`}
             >
               <div className="cash-book-voucher-header">
-                <div className="cash-book-voucher-id">#{order.id}</div>
-                <div className="cash-book-voucher-date">{order.date}</div>
+                <div className="cash-book-voucher-id">#{order._id.slice(-10)}</div>
+                <div className="cash-book-voucher-date">{formatDate(order.createdAt)}</div>
               </div>
               <div className="cash-book-voucher-amount">
-                {order.total.toLocaleString('vi-VN')}đ
+                {formatCurrency(order.totalPrice)}đ
               </div>
             </div>
           ))}
@@ -75,7 +94,7 @@ function OrderSearch() {
 
         <div className="cash-book-footer">
           <div className="cash-book-pagination">
-            Tổng {filteredOrders.length} đơn
+            Tổng {filteredOrders.length} đơn POS
             <div className="cash-book-page-number">1</div>
           </div>
         </div>
@@ -88,8 +107,8 @@ function OrderSearch() {
             {/* Header */}
             <div className="order-detail-header">
               <div>
-                <div className="order-detail-id">#{selectedOrder.id}</div>
-                <div className="order-detail-time">{selectedOrder.date}</div>
+                <div className="order-detail-id">#{selectedOrder._id.slice(-10)}</div>
+                <div className="order-detail-time">{formatDate(selectedOrder.createdAt)}</div>
               </div>
 
               <div className="order-detail-actions">
@@ -102,11 +121,11 @@ function OrderSearch() {
             <div className="order-info-section">
               <div className="info-row">
                 <span>📝</span>
-                <p>Tạo bởi {selectedOrder.createdBy}</p>
+                <p>Khách hàng: {selectedOrder.customerName || "Khách tại quầy"}</p>
               </div>
               <div className="info-row">
                 <span>👤</span>
-                <p>Phụ trách bởi {selectedOrder.responsible}</p>
+                <p>Phương thức: MoMo</p>
               </div>
             </div>
 
@@ -115,11 +134,19 @@ function OrderSearch() {
               <h3>Sản phẩm</h3>
               {selectedOrder.items.map((item, index) => (
                 <div key={index} className="product-row">
-                  <div className="product-image-placeholder"></div>
-                  <div className="product-name">{item.name}</div>
-                  <div className="product-qty">{item.qty}x</div>
-                  <div className="product-unit-price">{item.price.toLocaleString('vi-VN')}đ</div>
-                  <div className="product-total">{item.total.toLocaleString('vi-VN')}đ</div>
+                  {getProductImage(item) ? (
+                    <img
+                      className="product-image"
+                      src={getProductImage(item)}
+                      alt={item.name || item.product?.name || "Sản phẩm"}
+                    />
+                  ) : (
+                    <div className="product-image-placeholder" />
+                  )}
+                  <div className="product-name">{item.name || item.product?.name}</div>
+                  <div className="product-qty">{item.quantity}x</div>
+                  <div className="product-unit-price">{formatCurrency(item.price)}đ</div>
+                  <div className="product-total">{formatCurrency(item.price * item.quantity)}đ</div>
                 </div>
               ))}
             </div>
@@ -128,7 +155,7 @@ function OrderSearch() {
             <div className="summary-section">
               <div className="summary-row">
                 <span>Tổng tiền hàng ({selectedOrder.items.length} sản phẩm)</span>
-                <span>{selectedOrder.total.toLocaleString('vi-VN')}đ</span>
+                <span>{formatCurrency(selectedOrder.totalPrice)}đ</span>
               </div>
               <div className="summary-row">
                 <span>Giảm giá</span>
@@ -144,7 +171,7 @@ function OrderSearch() {
               <div className="final-summary">
                 <div className="final-left">
                   <strong>Khách phải trả</strong>
-                  <div className="final-amount">{selectedOrder.total.toLocaleString('vi-VN')}đ</div>
+                  <div className="final-amount">{formatCurrency(selectedOrder.totalPrice)}đ</div>
                 </div>
                 <div className="final-right">
                   <strong>Còn nợ</strong>

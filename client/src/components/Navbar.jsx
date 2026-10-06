@@ -1,13 +1,3 @@
-// import imgBanner from "../assets/banner.png"
-
-// export default function Navbar() {
-//   return (
-//     <div className="navbar">
-//       <img src={imgBanner} alt="banner"/>
-//     </div>
-//   );
-// }
-
 import { useEffect, useState } from "react";
 import img1 from "../assets/banner.png"
 import img2 from "../assets/banner2.png"

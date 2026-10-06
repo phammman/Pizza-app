@@ -1,45 +1,91 @@
-import { Link } from "react-router-dom";
-import { products} from "../data/products";
-import ProductCard from "./ProductCard";
-import ProductList from "./ProductList";
+import { useEffect, useState } from "react"
+import ProductList from "./ProductList"
+import api from "../services/api"
 
 export default function MenuSection() {
-  const promotionProducts = products.filter(
-    item => item.category === "promotion"
-  );
-  const pizzaProducts = products.filter(
-    item => item.category === "pizza"
-  );
-  const chickenVibeProducts = products.filter(
-    item => item.category === "chickenVibe"
-  );
-  const pastaProducts = products.filter(
-    item => item.category === "pasta"
-  );
-  const bakedProducts = products.filter(
-    item => item.category ==="baked"
-  );
-  const appetizerProducts = products.filter(
-    item => item.category === "appetizer"
-  );
-  const saladProducts = products.filter(
-    item => item.category === "salad"
-  );
-  const drinkProducts = products.filter(
-    item => item.category === "drink"
-  );
-  
+  const [pizzaProducts, setPizzaProducts] = useState([])
+  const [chickenVibeProducts, setChickenVibeProducts] = useState([])
+  const [pastaProducts, setPastaProducts] = useState([])
+  const [bakedProducts, setBakedProducts] = useState([])
+  const [appetizerProducts, setAppetizerProducts] = useState([])
+  const [saladProducts, setSaladProducts] = useState([])
+  const [drinkProducts, setDrinkProducts] = useState([])
+
+  useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const pizzaRes = await api.get("/products?category=pizza") 
+      setPizzaProducts(pizzaRes.data.data)
+
+      const chickenRes = await api.get("/products?category=chickenvibe")
+      setChickenVibeProducts(chickenRes.data.data)
+
+      const pastaRes = await api.get("/products?category=pasta")
+      setPastaProducts(pastaRes.data.data)
+
+      const bakedRes = await api.get("/products?category=baked")
+      setBakedProducts(bakedRes.data.data)
+
+      const appetizerRes = await api.get("/products?category=appetizer")
+      setAppetizerProducts(appetizerRes.data.data)
+
+      const saladRes = await api.get("/products?category=salad")
+      setSaladProducts(saladRes.data.data)
+
+      const drinkRes = await api.get("/products?category=drink")
+      setDrinkProducts(drinkRes.data.data)
+
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  fetchProducts()
+}, [])
+
   return (
     <>
-    <ProductList title="Combo và những khuyến mãi" products={promotionProducts}/>
-    <ProductList title="Pizza" products={pizzaProducts}/>
-    <ProductList title="Gà Vibe" products={chickenVibeProducts}/>
-    <ProductList title="Mì Ý" products={pastaProducts}/>
-    <ProductList title="Nui bỏ lò" products={bakedProducts}/>
-    <ProductList title="Khai vị" products={appetizerProducts}/>
-    <ProductList title="Salad" products={saladProducts}/>
-    <ProductList title="Thức uống" products={drinkProducts}/>
+     <ProductList
+      title="Pizza"
+      products={pizzaProducts}
+      slug="pizza"
+    />
+
+    <ProductList
+      title="Gà Vibe"
+      products={chickenVibeProducts}
+      slug="chickenvibe"
+    />
+
+    <ProductList
+      title="Mì Ý"
+      products={pastaProducts}
+      slug="pasta"
+    />
+
+    <ProductList
+      title="Nui bỏ lò"
+      products={bakedProducts}
+      slug="baked"
+    />
+
+    <ProductList
+      title="Khai vị"
+      products={appetizerProducts}
+      slug="appetizer"
+    />
+
+    <ProductList
+      title="Salad"
+      products={saladProducts}
+      slug="salad"
+    />
+
+    <ProductList
+      title="Thức uống"
+      products={drinkProducts}
+      slug="drink"
+    />
     </>
-    
   )
 }

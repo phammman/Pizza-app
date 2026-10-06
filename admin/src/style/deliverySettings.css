@@ -1,0 +1,339 @@
+@import "leaflet/dist/leaflet.css";
+
+.delivery-settings-page {
+  width: min(100%, 1120px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 28px 24px 44px;
+  color: #263b4b;
+}
+
+.delivery-settings-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.delivery-settings-heading-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: 13px;
+  background: #eaf7f0;
+  color: #078c50;
+  font-size: 21px;
+}
+
+.delivery-settings-header h1 {
+  margin: 0;
+  color: #223746;
+  font-size: 24px;
+}
+
+.delivery-settings-header p {
+  margin: 5px 0 0;
+  color: #788b99;
+  font-size: 13px;
+}
+
+.delivery-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.delivery-settings-section {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e7eeeb;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(25, 57, 45, 0.05);
+}
+
+.delivery-settings-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: #2b4353;
+  font-size: 16px;
+}
+
+.delivery-settings-section h2 svg {
+  color: #10975a;
+}
+
+.restaurant-location-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.restaurant-location-picker > label {
+  color: #455c6d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.restaurant-location-search {
+  position: relative;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  color: #6d8291;
+}
+
+.restaurant-location-search > svg {
+  position: absolute;
+  left: 13px;
+  z-index: 1;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.restaurant-location-search > input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 80px 0 37px;
+  border: 1px solid #dbe6e1;
+  border-radius: 9px;
+  color: #2e4454;
+  font: 13px 'Be Vietnam Pro', sans-serif;
+}
+
+.restaurant-location-search > input:focus {
+  border-color: #14965b;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(20, 150, 91, 0.1);
+}
+
+.restaurant-location-search > small {
+  position: absolute;
+  right: 12px;
+  color: #8193a1;
+  font-size: 10px;
+}
+
+.restaurant-location-search ul {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  z-index: 1200;
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #e1ebe5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(25, 56, 43, 0.14);
+  list-style: none;
+}
+
+.restaurant-location-search li button {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #455d6e;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.restaurant-location-search li button:hover {
+  background: #edf8f2;
+  color: #087c48;
+}
+
+.restaurant-location-search li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #15965b;
+}
+
+.restaurant-location-search li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.restaurant-map-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #81919e;
+  font-size: 11px;
+}
+
+.restaurant-map-help button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #d9e9df;
+  border-radius: 8px;
+  background: #f4faf6;
+  color: #0b8750;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restaurant-location-map {
+  z-index: 0;
+  width: 100%;
+  height: 350px;
+  border: 1px solid #dce8e2;
+  border-radius: 11px;
+  background: #edf3ef;
+  font-family: inherit;
+}
+
+.restaurant-map-error,
+.restaurant-map-coordinates {
+  margin: 0;
+  color: #8293a1;
+  font-size: 11px;
+}
+
+.restaurant-map-error {
+  color: #bc4840;
+}
+
+.delivery-fee-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.delivery-fee-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #465d6d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-fee-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dce7e2;
+  border-radius: 9px;
+  background: #fff;
+  color: #293f4f;
+  font: 13px 'Be Vietnam Pro', sans-serif;
+}
+
+.delivery-fee-fields input:focus {
+  border-color: #14965b;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(20, 150, 91, 0.1);
+}
+
+.delivery-fee-formula {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f8f4;
+  color: #587c68;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.delivery-settings-message,
+.delivery-settings-error {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.delivery-settings-message {
+  background: #eaf7f0;
+  color: #176b43;
+}
+
+.delivery-settings-error {
+  background: #fff2f0;
+  color: #b4433d;
+}
+
+.delivery-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.delivery-settings-footer p {
+  margin: 0;
+  color: #83929e;
+  font-size: 11px;
+}
+
+.delivery-settings-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #078c50;
+  color: #fff;
+  font: 600 13px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.delivery-settings-footer button:hover {
+  background: #067a46;
+}
+
+.delivery-settings-footer button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+  .delivery-settings-page {
+    padding: 18px 14px 30px;
+  }
+
+  .delivery-settings-section {
+    padding: 15px;
+  }
+
+  .delivery-settings-header h1 {
+    font-size: 20px;
+  }
+
+  .restaurant-location-map {
+    height: 260px;
+  }
+
+  .delivery-fee-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .delivery-settings-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -10,11 +10,11 @@
 }
 
 .dashboard-header {
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
-.dashboard-header h1 {
-  font-size: 32px;
+.dashboard-header h2 {
+  font-size: 28px;
   font-weight: 700;
   color: #1e2937;
   margin: 0;
@@ -58,19 +58,23 @@
 
 .kpi-card.green:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px #10b981;
+  /* box-shadow: 0 12px 30px #10b981; */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 .kpi-card.blue:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px #3b82f6;
+  /* box-shadow: 0 12px 30px #3b82f6; */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 .kpi-card.orange:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px #f59e0b;
+  /* box-shadow: 0 12px 30px #f59e0b; */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 .kpi-card.rose:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px #ec4899;
+  /* box-shadow: 0 12px 30px #ec4899; */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
 .kpi-icon {
@@ -149,6 +153,7 @@
   border: 1px solid #cbd5e1;
   color: #3b82f6;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .view-all-btn:hover {
@@ -244,7 +249,7 @@
   transition: all 0.3s ease;
   /* outline: 15px solid #f59e0b; */
   transform: translateY(-6px);
-  box-shadow: 0 12px 30px #f5650b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
 .warning-header {

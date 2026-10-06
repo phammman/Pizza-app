@@ -1,164 +1,438 @@
-import { useState } from "react";
-import { FaBoxOpen } from "react-icons/fa";
-import { Link } from "react-router-dom";
-import "../../style/Products.css";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import api from "../../services/api";
+
+import "../../style/products.css";
+import { toast } from "react-toastify";
+import Swal from "sweetalert2";
+import { getRole, canEditCatalog } from "../../untils/auth";
+
+import {
+  FaPlus,
+  FaSearch,
+  FaEdit,
+  FaTrash,
+  FaStar,
+  FaTag,
+  FaBoxOpen,
+} from "react-icons/fa";
 
 const categories = [
-  "Pizza",
-  "Gà rán",
-  "Mì ý",
-  "Nui bỏ lò",
-  "Khai vị",
-  "Salad",
-  "Thức uống"
+  { name: "Pizza", slug: "pizza" },
+  { name: "Gà rán", slug: "chickenvibe" },
+  { name: "Mì ý", slug: "pasta" },
+  { name: "Nui bỏ lò", slug: "baked" },
+  { name: "Khai vị", slug: "appetizer" },
+  { name: "Salad", slug: "salad" },
+  { name: "Thức uống", slug: "drink" },
 ];
 
-const mockData = [
-  {
-    id: 1,
-    name: "Pizza Hải sản",
-    category: "Pizza",
-    price: "200.000",
-    status: true,
-    img: "http://thepizzacompany.vn/images/thumbs/000/0004576_chickenshrimplotusnulty_300.png"
-  },
-  {
-    id: 2,
-    name: "Gà rán giòn",
-    category: "Gà rán",
-    price: "120.000",
-    status: true,
-    img : "http://thepizzacompany.vn/images/thumbs/000/0004115_bbq-chicken-platter-2pcs_300.png"
-  },
-  {
-    id: 3,
-    name: "Mì ý Ngao xanh",
-    category: "Mì ý",
-    price: "120.000",
-    status: true,
-    img: "http://thepizzacompany.vn/images/thumbs/000/0004037_clams-spaghetti-with-thai-basil-sauce_300.png"
-  },
-  {
-    id: 4,
-    name: "Nui bỏ lò",
-    category: "Nui bỏ lò",
-    price: "120.000",
-    status: true,
-    img: "http://thepizzacompany.vn/images/thumbs/000/0004000_h-m-w-cream-sauce-macaroni_300.png"
-  },
-  {
-    id: 5,
-    name: "Khai vị",
-    category: "Khai vị",
-    price: "120.000",
-    status: true,
-    img : "http://thepizzacompany.vn/images/thumbs/000/0004137_platter-bbq_300.png"
-  },
-  {
-    id: 6,
-    name: "Salad trộn ngon",
-    category: "Salad",
-    price: "120.000",
-    status: true,
-    img : "http://thepizzacompany.vn/images/thumbs/000/0002252_garden-salad_300.png"
-  },
-  {
-    id: 7,
-    name: "7 up",
-    category: "Thức uống",
-    price: "120.000",
-    status: true,
-    img : "http://thepizzacompany.vn/images/thumbs/000/0004178_7-up-can_300.png"
-    
+// =========================
+// FIX HELPER: lấy giá hiển thị (hỗ trợ cả pizza lẫn sản phẩm thường)
+// =========================
+
+const getDisplayPrice = (item) => {
+
+  if (item.sizes?.length > 0) {
+    const min = Math.min(...item.sizes.map((s) => s.price));
+    return min;
   }
-];
+
+  return item.price ?? 0;
+
+};
+
+// =========================
+// FIX HELPER: lấy tổng stock (hỗ trợ cả pizza lẫn sản phẩm thường)
+// =========================
+
+const getTotalStock = (item) => {
+
+  if (item.sizes?.length > 0) {
+    return item.sizes.reduce((acc, s) => acc + (s.stock || 0), 0);
+  }
+
+  return item.stock ?? 0;
+
+};
 
 export default function Products() {
-  const [activeTab, setActiveTab] = useState("Pizza");
+
+  const navigate = useNavigate();
+
+  const canEdit = canEditCatalog(getRole());
+
+  const [products, setProducts] = useState([]);
+  const [activeTab, setActiveTab] = useState("pizza");
+
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("default");
-  // const [editItem, setEditItem] = useState(null);
 
-  const filtered = mockData
+  // =========================
+  // FETCH PRODUCTS
+  // =========================
+
+  const fetchProducts = async () => {
+
+    try {
+
+      const res = await api.get("/products?limit=1000");
+
+      setProducts(res.data.data);
+
+    } catch (error) {
+
+      console.error(error);
+
+    }
+
+  };
+
+  useEffect(() => {
+
+    fetchProducts();
+
+  }, []);
+
+  // =========================
+  // FILTER + SORT
+  // =========================
+
+  const filtered = products
     .filter(
       (item) =>
-        item.category === activeTab &&
+        item.category?.slug === activeTab &&
         item.name.toLowerCase().includes(search.toLowerCase())
     )
     .sort((a, b) => {
-      if (sort === "low") return a.price - b.price;
-      if (sort === "high") return b.price - a.price;
+
+      // FIX: dùng getDisplayPrice thay vì a.price trực tiếp
+      if (sort === "low") {
+        return getDisplayPrice(a) - getDisplayPrice(b);
+      }
+
+      if (sort === "high") {
+        return getDisplayPrice(b) - getDisplayPrice(a);
+      }
+
       return 0;
+
     });
 
+  // =========================
+  // DELETE
+  // =========================
+
+ const handleDelete = async (e, id) => {
+
+  e.stopPropagation();
+
+  // ===== CONFIRM DELETE =====
+  const result = await Swal.fire({
+
+    title: "Xóa sản phẩm?",
+
+    text: "Sản phẩm sẽ bị xóa vĩnh viễn!",
+
+    icon: "warning",
+
+    showCancelButton: true,
+
+    confirmButtonColor: "#e53935",
+
+    cancelButtonColor: "#6b7280",
+
+    confirmButtonText: "Xóa",
+
+    cancelButtonText: "Hủy",
+
+    reverseButtons: true,
+
+  });
+
+  // nếu bấm hủy
+  if (!result.isConfirmed) return;
+
+  try {
+
+    const token =
+      localStorage.getItem("token");
+
+    await api.delete(
+
+      `/products/${id}`,
+
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+
+    );
+
+    setProducts(
+
+      products.filter(
+        (item) => item._id !== id
+      )
+
+    );
+
+    toast.success(
+      "Xóa sản phẩm thành công"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    toast.error(
+
+      error.response?.data?.message ||
+
+      "Không thể xóa"
+
+    );
+
+  }
+
+};
+
   return (
+
     <div className="padv-container">
-      
+
       {/* HEADER */}
       <div className="padv-header">
+
         <div className="padv-title">
-          {/* <FaBoxOpen size={24} /> */}
+
           <h2>Quản lý sản phẩm</h2>
+
+          <span className="padv-count">{filtered.length} sản phẩm</span>
+
         </div>
 
-       
+        <Link to="/addProducts" className="padv-add-btn" style={!canEdit ? { display: "none" } : undefined}>
+          <FaPlus />
+          <span>Thêm sản phẩm</span>
+        </Link>
+
       </div>
 
       {/* FILTER */}
       <div className="padv-filter">
-        <input
-          placeholder="Tìm sản phẩm..."
-          onChange={(e) => setSearch(e.target.value)}
-        />
 
-        <select onChange={(e) => setSort(e.target.value)}>
+        <div className="padv-search-box">
+
+          <FaSearch className="padv-search-icon" />
+
+          <input
+            type="text"
+            placeholder="Tìm sản phẩm..."
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+        </div>
+
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+        >
           <option value="default">Sắp xếp</option>
           <option value="low">Giá thấp → cao</option>
           <option value="high">Giá cao → thấp</option>
         </select>
 
-         <Link to="/addProducts" className="padv-add-btn">
-          + Thêm sản phẩm
-        </Link>
       </div>
 
-      {/* CATEGORY */}
+      {/* CATEGORY TABS */}
       <div className="padv-tabs">
+
         {categories.map((cat) => (
+
           <button
-            key={cat}
-            className={activeTab === cat ? "padv-active" : ""}
-            onClick={() => setActiveTab(cat)}
+            key={cat.slug}
+            className={activeTab === cat.slug ? "padv-active" : ""}
+            onClick={() => setActiveTab(cat.slug)}
           >
-            {cat}
+            {cat.name}
           </button>
+
         ))}
+
       </div>
 
-      {/* GRID */}
-      <div className="padv-grid">
-        {filtered.length === 0 ? (
-          <p className="padv-empty">Không có sản phẩm</p>
-        ) : (
-          filtered.map((item) => (
-            <div className="padv-card" key={item.id}>
-              <img src={item.img} alt="" />
+      {/* EMPTY */}
+      {filtered.length === 0 ? (
 
-              <div className="padv-info">
-                <h4>{item.name}</h4>
-                <p>{item.price.toLocaleString()}đ</p>
-              </div>
+        <div className="padv-empty">
+          <FaBoxOpen className="padv-empty-icon" />
+          <p>Không có sản phẩm nào</p>
+        </div>
 
-              <div className="padv-actions">
-                <button className="edit">Sửa</button>
-                <button className="danger">Xóa</button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      ) : (
 
-      
+        <div className="padv-table-wrap">
+
+          <table className="padv-table">
+
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Giá</th>
+                <th>Tồn kho</th>
+                <th>Khuyến mãi</th>
+                <th>Nổi bật</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {filtered.map((item) => {
+
+                // FIX: tính stock và price qua helper, hỗ trợ pizza
+                const totalStock = getTotalStock(item);
+                const displayPrice = getDisplayPrice(item);
+
+                return (
+
+                  <tr
+                    key={item._id}
+                    className="padv-row"
+                    onClick={() => navigate(`/editProduct/${item._id}`)}
+                  >
+
+                    {/* PRODUCT */}
+                    <td>
+                      <div className="padv-product-cell">
+
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="padv-thumb"
+                        />
+
+                        <div className="padv-product-info">
+
+                          <span className="padv-product-name">
+                            {item.name}
+                          </span>
+
+                          {item.description && (
+                            <span className="padv-product-desc">
+                              {item.description.slice(0, 60)}
+                              {item.description.length > 60 ? "..." : ""}
+                            </span>
+                          )}
+
+                        </div>
+
+                      </div>
+                    </td>
+
+                    {/* PRICE — FIX: hiển thị đúng cho cả pizza */}
+                    <td>
+                      <span className="padv-price">
+                        {item.sizes?.length > 0
+                          ? `từ ${displayPrice.toLocaleString("vi-VN")}đ`
+                          : displayPrice
+                          ? `${displayPrice.toLocaleString("vi-VN")}đ`
+                          : "Chưa có giá"
+                        }
+                      </span>
+                    </td>
+
+                    {/* STOCK — FIX: dùng getTotalStock thay vì item.stock */}
+                    <td>
+                      <span
+                        className={`padv-stock-badge ${
+                          totalStock === 0
+                            ? "out"
+                            : totalStock < 5
+                            ? "low"
+                            : "ok"
+                        }`}
+                      >
+                        {totalStock === 0
+                          ? "Hết hàng"
+                          : `${totalStock} còn`
+                        }
+                      </span>
+                    </td>
+
+                    {/* PROMOTION */}
+                    <td>
+                      {item.promotion?.value ? (
+                        <span className="padv-promo-badge">
+                          <FaTag />
+                          {item.promotion.type === "percent"
+                            ? `-${item.promotion.value}%`
+                            : `-${item.promotion.value.toLocaleString("vi-VN")}đ`
+                          }
+                        </span>
+                      ) : (
+                        <span className="padv-no-data">—</span>
+                      )}
+                    </td>
+
+                    {/* FEATURED */}
+                    <td>
+                      {item.isFeatured ? (
+                        <span className="padv-featured-badge">
+                          <FaStar /> Nổi bật
+                        </span>
+                      ) : (
+                        <span className="padv-no-data">—</span>
+                      )}
+                    </td>
+
+                    {/* ACTION */}
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div className="padv-row-actions">
+
+                        {canEdit ? (
+                          <>
+                            <button
+                              className="padv-btn-edit"
+                              onClick={() => navigate(`/editProduct/${item._id}`)}
+                            >
+                              <FaEdit />
+                              <span>Sửa</span>
+                            </button>
+
+                            <button
+                              className="padv-btn-delete"
+                              onClick={(e) => handleDelete(e, item._id)}
+                            >
+                              <FaTrash />
+                            </button>
+                          </>
+                        ) : (
+                          <span style={{ color: "#aaa", fontSize: 13 }}>Chỉ xem</span>
+                        )}
+
+                      </div>
+                    </td>
+
+                  </tr>
+
+                );
+
+              })}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      )}
+
     </div>
+
   );
+
 }

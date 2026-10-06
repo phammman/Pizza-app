@@ -1,0 +1,945 @@
+const express = require("express");
+const router = express.Router();
+const mongoose = require("mongoose");
+const Order = require("../models/orderModel");
+const Cart = require("../models/cartModel");
+const Product = require("../models/productModel");
+const User = require("../models/userModel");
+const DeliverySettings = require("../models/deliverySettingsModel");
+const {
+  verifyToken,
+  requireAdmin,
+  requireRole,
+} = require("../middlewares/authMiddleware");
+
+// Xem đơn hàng (trang Đơn hàng, POS): admin, manager, staff đều được xem
+const canViewOrders = requireRole("admin", "manager", "staff");
+const momoService = require("../services/momoService");
+const { calculateDeliveryQuote } = require("../services/deliveryService");
+const { reverseVietnameseAddress } = require("../services/geocodingService");
+
+const isPosOrder = (order) => order.note?.startsWith("Đơn POS:");
+
+const removeOrderItemsFromCart = async (order) => {
+  const cart = await Cart.findOne({ user: order.user });
+  if (!cart) return;
+
+  cart.items = cart.items.filter(
+    (cartItem) =>
+      !order.items.some(
+        (orderItem) =>
+          orderItem.product.toString() === cartItem.product.toString() &&
+          (orderItem.size || null) === (cartItem.size || null),
+      ),
+  );
+
+  await cart.save();
+};
+
+const finalizeOrder = async (order) => {
+  if (order.stockDeducted) return;
+
+  const cart = await Cart.findOne({ user: order.user });
+
+  for (const item of order.items) {
+    const product = await Product.findById(item.product);
+    if (!product) throw new Error("Sản phẩm trong đơn không tồn tại");
+
+    if (item.size && product.sizes?.length > 0) {
+      const size = product.sizes.find((entry) => entry.size === item.size);
+      if (!size || size.stock < item.quantity) {
+        throw new Error(`${product.name} size ${item.size} không đủ hàng`);
+      }
+    } else if (product.stock < item.quantity) {
+      throw new Error(`${product.name} không đủ hàng`);
+    }
+  }
+
+  for (const item of order.items) {
+    const product = await Product.findById(item.product);
+    if (!product) continue;
+
+    if (item.size && product.sizes?.length > 0) {
+      const sizeIndex = product.sizes.findIndex((s) => s.size === item.size);
+      if (sizeIndex !== -1) {
+        product.sizes[sizeIndex].stock -= item.quantity;
+      }
+    } else {
+      product.stock -= item.quantity;
+    }
+
+    await product.save();
+  }
+
+  order.stockDeducted = true;
+
+  if (cart) {
+    await removeOrderItemsFromCart(order);
+  }
+};
+
+const restoreOrderStock = async (order) => {
+  if (!order.stockDeducted) return;
+
+  for (const item of order.items) {
+    const product = await Product.findById(item.product);
+    if (!product) continue;
+
+    if (item.size && product.sizes?.length > 0) {
+      const size = product.sizes.find((entry) => entry.size === item.size);
+      if (size) size.stock += item.quantity;
+    } else {
+      product.stock += item.quantity;
+    }
+
+    await product.save();
+  }
+
+  order.stockDeducted = false;
+};
+
+router.post("/checkout", verifyToken, async (req, res) => {
+  try {
+    const { addressId, note, paymentMethod, selectedItems } = req.body;
+
+    if (!["cod", "momo"].includes(paymentMethod)) {
+      return res.status(400).json({
+        success: false,
+        message: "Phương thức thanh toán không hợp lệ",
+      });
+    }
+
+    if (!selectedItems?.length) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Không có sản phẩm được chọn" });
+    }
+
+    const account = await User.findById(req.user.id).select("addresses");
+    const deliveryAddress = account?.addresses.id(addressId);
+    if (!deliveryAddress) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng chọn một địa chỉ giao hàng đã lưu",
+      });
+    }
+
+    if (!deliveryAddress.recipientName || !deliveryAddress.phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Địa chỉ giao hàng cần có tên người nhận và số điện thoại",
+      });
+    }
+
+    const cart = await Cart.findOne({ user: req.user.id }).populate(
+      "items.product",
+    );
+
+    if (!cart) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Không tìm thấy giỏ hàng" });
+    }
+
+    const checkoutItems = cart.items.filter((cartItem) =>
+      selectedItems.some(
+        (selected) =>
+          selected.product === cartItem.product._id.toString() &&
+          (selected.size || null) === (cartItem.size || null),
+      ),
+    );
+
+    if (!checkoutItems.length) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Không có sản phẩm hợp lệ" });
+    }
+
+    // Tính lại giá theo trạng thái khuyến mãi TẠI THỜI ĐIỂM THANH TOÁN
+    // (không dùng thẳng item.price đã lưu trong giỏ, vì khuyến mãi có thể
+    // đã hết hạn / thay đổi kể từ lúc khách thêm vào giỏ hàng)
+    const pricedItems = [];
+
+    for (const item of checkoutItems) {
+      const product = await Product.findById(item.product._id);
+
+      if (!product) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Không tìm thấy sản phẩm" });
+      }
+
+      if (item.size && product.sizes?.length > 0) {
+        const foundSize = product.sizes.find((s) => s.size === item.size);
+
+        if (!foundSize) {
+          return res.status(400).json({
+            success: false,
+            message: `Size ${item.size} không tồn tại`,
+          });
+        }
+
+        if (foundSize.stock < item.quantity) {
+          return res.status(400).json({
+            success: false,
+            message: `${product.name} size ${item.size} không đủ hàng`,
+          });
+        }
+      } else if (product.stock < item.quantity) {
+        return res
+          .status(400)
+          .json({ success: false, message: `${product.name} không đủ hàng` });
+      }
+
+      const currentPrice = product.getPriceInfo(item.size).finalPrice;
+
+      pricedItems.push({
+        product: item.product._id,
+        quantity: item.quantity,
+        size: item.size || null,
+        price: currentPrice,
+        name: item.product.name,
+        image: item.product.image,
+      });
+    }
+
+    const itemSubtotal = pricedItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+
+    const deliverySettings = await DeliverySettings.findOne().lean();
+    if (!deliverySettings) {
+      return res.status(503).json({
+        success: false,
+        message: "Nhà hàng chưa cấu hình vị trí và phí giao hàng",
+      });
+    }
+
+    const customerAddressFeature = await reverseVietnameseAddress(
+      deliveryAddress.latitude,
+      deliveryAddress.longitude,
+    );
+    await reverseVietnameseAddress(deliverySettings.latitude, deliverySettings.longitude);
+    const vietnameseAddress = customerAddressFeature.properties.formattedAddress;
+
+    const deliveryQuote = await calculateDeliveryQuote(
+      deliverySettings,
+      deliveryAddress,
+      deliverySettings,
+    );
+    const totalPrice = itemSubtotal + deliveryQuote.deliveryFee;
+    const addressSnapshot = {
+      label: deliveryAddress.label,
+      recipientName: deliveryAddress.recipientName,
+      phone: deliveryAddress.phone,
+      address: vietnameseAddress,
+      details: deliveryAddress.details,
+      latitude: deliveryAddress.latitude,
+      longitude: deliveryAddress.longitude,
+    };
+    const fullAddress = [vietnameseAddress, deliveryAddress.details]
+      .filter(Boolean)
+      .join(", ");
+
+    const order = await Order.create({
+      user: req.user.id,
+      items: pricedItems,
+      itemSubtotal,
+      deliveryFee: deliveryQuote.deliveryFee,
+      deliveryDistanceKm: deliveryQuote.distanceKm,
+      deliveryAddressId: deliveryAddress._id,
+      deliveryAddressSnapshot: addressSnapshot,
+      totalPrice,
+      customerName: deliveryAddress.recipientName,
+      phone: deliveryAddress.phone,
+      address: fullAddress,
+      note,
+      paymentMethod,
+      paymentStatus: "pending",
+    });
+
+    if (paymentMethod === "momo") {
+      try {
+        const momoResponse = await momoService.createPayment({
+          orderId: order._id.toString(),
+          amount: totalPrice,
+          orderInfo: `Thanh toán đơn hàng ${order._id}`,
+          returnUrl: process.env.MOMO_RETURN_URL,
+          notifyUrl: process.env.MOMO_NOTIFY_URL,
+        });
+
+        order.paymentInfo = {
+          requestId: momoResponse.requestId || null,
+          orderId: momoResponse.orderId || order._id.toString(),
+          resultCode: momoResponse.resultCode,
+          message: momoResponse.message,
+          payUrl: momoResponse.payUrl || null,
+          qrCodeUrl: momoResponse.qrCodeUrl || null,
+          deeplink: momoResponse.deeplink || null,
+        };
+
+        if (Number(momoResponse.resultCode) !== 0) {
+          throw new Error(
+            momoResponse.message || "MoMo không thể tạo giao dịch",
+          );
+        }
+
+        await order.save();
+
+        await removeOrderItemsFromCart(order);
+
+        const io = req.app.get("io");
+        const populatedOrder = await Order.findById(order._id)
+          .populate("user")
+          .populate("items.product");
+
+        io.emit("new_order", populatedOrder);
+
+        return res.json({
+          success: true,
+          message: "Đã tạo đơn hàng, chuyển sang thanh toán MoMo",
+          data: {
+            order: populatedOrder,
+            momo: {
+              orderId: momoResponse.orderId || order._id.toString(),
+              requestId: momoResponse.requestId || null,
+              payUrl: momoResponse.payUrl || null,
+              qrCodeUrl: momoResponse.qrCodeUrl || null,
+              deeplink: momoResponse.deeplink || null,
+            },
+          },
+        });
+      } catch (error) {
+        console.error("MOMO CREATE PAYMENT ERROR:", error);
+
+        await Order.findByIdAndDelete(order._id);
+
+        return res.status(500).json({
+          success: false,
+          message: error.message || "Không thể tạo thanh toán MoMo",
+        });
+      }
+    }
+
+    await finalizeOrder(order);
+    await order.save();
+
+    const io = req.app.get("io");
+    const populatedOrder = await Order.findById(order._id)
+      .populate("user")
+      .populate("items.product");
+
+    io.emit("new_order", populatedOrder);
+
+    res.json({
+      success: true,
+      message: "Đặt hàng thành công",
+      data: populatedOrder,
+    });
+  } catch (error) {
+    console.error("CHECKOUT ERROR:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/momo/return", (req, res) => {
+  const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+  const query = new URLSearchParams({
+    payment: req.query.resultCode === "0" ? "success" : "failed",
+    orderId: String(req.query.orderId || ""),
+  });
+
+  res.redirect(`${clientUrl}/my-orders?${query.toString()}`);
+});
+
+router.post("/momo/ipn", async (req, res) => {
+  try {
+    const body = req.body || {};
+
+    const verified = momoService.verifyIPNSignature(body);
+
+    if (!verified) {
+      return res.status(400).json({
+        resultCode: 1,
+        message: "Invalid signature",
+      });
+    }
+
+    const orderId = body.orderId;
+    const resultCode = Number(
+      body.resultCode ?? body.errorCode ?? body.errCode ?? -1,
+    );
+    const transId = body.transId || null;
+
+    const order = await Order.findById(orderId);
+
+    if (!order) {
+      return res.status(404).json({
+        resultCode: 1,
+        message: "Không tìm thấy đơn hàng",
+      });
+    }
+
+    if (order.paymentStatus === "paid") {
+      return res.json({
+        resultCode: 0,
+        message: "Order already processed",
+      });
+    }
+
+    if (resultCode === 0) {
+      try {
+        await finalizeOrder(order);
+
+        order.paymentStatus = "paid";
+        order.status = "confirmed";
+        order.paymentInfo = {
+          ...(order.paymentInfo || {}),
+          transId,
+          resultCode,
+          message: body.message || body.localMessage || "Success",
+          responseTime: body.responseTime || null,
+          raw: body,
+        };
+
+        await order.save();
+
+        const io = req.app.get("io");
+
+        io.emit("order_updated", order);
+
+        if (!isPosOrder(order)) {
+          io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
+            orderId: order._id,
+            status: order.status,
+            paymentStatus: order.paymentStatus,
+          });
+        }
+
+        return res.json({
+          resultCode: 0,
+          message: "Payment success",
+        });
+      } catch (error) {
+        console.error("FINALIZE MOMO ORDER ERROR:", error);
+
+        return res.status(500).json({
+          resultCode: 1,
+          message: error.message,
+        });
+      }
+    }
+
+    order.paymentStatus = "failed";
+    order.paymentInfo = {
+      ...(order.paymentInfo || {}),
+      transId,
+      resultCode,
+      message: body.message || body.localMessage || "Payment failed",
+      raw: body,
+    };
+
+    await order.save();
+
+    const io = req.app.get("io");
+
+    if (!isPosOrder(order)) {
+      io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
+        orderId: order._id,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+      });
+    }
+
+    return res.json({
+      resultCode,
+      message: body.message || body.localMessage || "Payment failed",
+    });
+  } catch (error) {
+    console.error("MOMO IPN ERROR:", error);
+
+    res.status(500).json({
+      resultCode: 1,
+      message: "Server error",
+    });
+  }
+});
+
+router.get("/my-orders", verifyToken, async (req, res) => {
+  try {
+    const orders = await Order.find({ user: req.user.id })
+      .populate("items.product")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      data: orders,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.get("/admin/all", verifyToken, canViewOrders, async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("user")
+      .populate("items.product")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      data: orders,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.patch("/:id/cancel", verifyToken, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id).populate("items.product");
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy đơn hàng",
+      });
+    }
+
+    if (order.user.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Bạn không có quyền hủy đơn hàng này",
+      });
+    }
+
+    if (order.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Chỉ hủy được đơn đang chờ xác nhận",
+      });
+    }
+
+    if (order.paymentStatus === "paid") {
+      return res.status(400).json({
+        success: false,
+        message: "Đơn đã thanh toán không thể hủy theo cách này",
+      });
+    }
+
+    order.status = "cancelled";
+    order.cancelReason = req.body.reason || "";
+    order.cancelledAt = new Date();
+
+    await restoreOrderStock(order);
+
+    await order.save();
+
+    const io = req.app.get("io");
+
+    io.emit("order_cancelled", order);
+
+    io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
+      orderId: order._id,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+    });
+
+    res.json({
+      success: true,
+      message: "Đã hủy đơn hàng",
+      data: order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.patch("/:id", verifyToken, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id).populate("items.product");
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy đơn hàng",
+      });
+    }
+
+    if (order.user.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Bạn không có quyền sửa đơn hàng này",
+      });
+    }
+
+    if (order.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Chỉ sửa được đơn đang chờ xác nhận",
+      });
+    }
+
+    const { customerName, phone, address, note, deliveryAddressId } = req.body;
+
+    if (address !== undefined && !deliveryAddressId) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng chọn địa chỉ đã lưu để cập nhật vị trí giao hàng",
+      });
+    }
+
+    if (deliveryAddressId) {
+      const account = await User.findById(req.user.id).select("addresses");
+      const deliveryAddress = account?.addresses.id(deliveryAddressId);
+      if (!deliveryAddress) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Địa chỉ giao hàng không hợp lệ" });
+      }
+
+      const deliverySettings = await DeliverySettings.findOne().lean();
+      if (!deliverySettings) {
+        return res
+          .status(503)
+          .json({
+            success: false,
+            message: "Nhà hàng chưa cấu hình phí giao hàng",
+          });
+      }
+
+      const addressFeature = await reverseVietnameseAddress(
+        deliveryAddress.latitude,
+        deliveryAddress.longitude,
+      );
+      await reverseVietnameseAddress(deliverySettings.latitude, deliverySettings.longitude);
+      const vietnameseAddress = addressFeature.properties.formattedAddress;
+      const deliveryQuote = await calculateDeliveryQuote(
+        deliverySettings,
+        deliveryAddress,
+        deliverySettings,
+      );
+      const fullAddress = [vietnameseAddress, deliveryAddress.details]
+        .filter(Boolean)
+        .join(", ");
+      const recipientName = customerName || deliveryAddress.recipientName;
+      const recipientPhone = phone || deliveryAddress.phone;
+      order.deliveryAddressId = deliveryAddress._id;
+      order.deliveryAddressSnapshot = {
+        label: deliveryAddress.label,
+        recipientName,
+        phone: recipientPhone,
+        address: vietnameseAddress,
+        details: deliveryAddress.details,
+        latitude: deliveryAddress.latitude,
+        longitude: deliveryAddress.longitude,
+      };
+      order.deliveryDistanceKm = deliveryQuote.distanceKm;
+      order.deliveryFee = deliveryQuote.deliveryFee;
+      order.address = fullAddress;
+      order.itemSubtotal = order.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      );
+      order.totalPrice = order.itemSubtotal + deliveryQuote.deliveryFee;
+      order.customerName = recipientName;
+      order.phone = recipientPhone;
+    }
+
+    if (customerName) order.customerName = customerName;
+    if (phone) order.phone = phone;
+    if (address && !deliveryAddressId) order.address = address;
+    if (note !== undefined) order.note = note;
+
+    await order.save();
+
+    const io = req.app.get("io");
+
+    io.emit("order_updated", order);
+
+    io.to(`user_${order.user.toString()}`).emit("order_info_updated", order);
+
+    res.json({
+      success: true,
+      message: "Cập nhật đơn hàng thành công",
+      data: order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.get("/pos-orders", verifyToken, canViewOrders, async (req, res) => {
+  try {
+    const orders = await Order.find({ note: /^Đơn POS:/ })
+      .populate("user")
+      .populate("items.product")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      data: orders,
+    });
+  } catch (error) {
+    console.error("POS ORDERS ERROR:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.get("/:id", verifyToken, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id)
+      .populate("user")
+      .populate("items.product");
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy đơn hàng",
+      });
+    }
+
+    const isAdmin = req.user.role === "admin";
+    const isOwner = order.user?._id?.toString() === req.user.id.toString();
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({
+        success: false,
+        message: "Bạn không có quyền xem đơn hàng này",
+      });
+    }
+
+    res.json({
+      success: true,
+      data: order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.put("/:id/status", verifyToken, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id).populate("items.product");
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy đơn hàng",
+      });
+    }
+
+    const allowedStatus = [
+      "pending",
+      "confirmed",
+      "shipping",
+      "done",
+      "cancelled",
+    ];
+
+    if (!allowedStatus.includes(req.body.status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Trạng thái đơn hàng không hợp lệ",
+      });
+    }
+
+    order.status = req.body.status;
+
+    if (req.body.status === "cancelled") {
+      order.cancelReason = req.body.reason || "";
+      order.cancelledAt = new Date();
+      await restoreOrderStock(order);
+    }
+
+    await order.save();
+
+    const io = req.app.get("io");
+
+    if (order.status === "cancelled") {
+      io.emit("order_cancelled", order);
+    } else {
+      io.emit("order_updated", order);
+    }
+
+    if (!isPosOrder(order)) {
+      io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
+        orderId: order._id,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+      });
+    }
+
+    res.json({
+      success: true,
+      data: order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+router.post("/pos", verifyToken, async (req, res) => {
+  try {
+    const { items, customerName, phone, address, note, paymentMethod } =
+      req.body;
+
+    if (!items?.length) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Đơn hàng chưa có sản phẩm" });
+    }
+
+    if (!["cod", "momo"].includes(paymentMethod)) {
+      return res.status(400).json({
+        success: false,
+        message: "Phương thức thanh toán POS không hợp lệ",
+      });
+    }
+
+    // Chỉ kiểm tra tồn kho ở bước này; trừ kho sau khi MoMo báo thanh toán thành công.
+    for (const item of items) {
+      const product = await Product.findById(item.product);
+
+      if (!product) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Sản phẩm không tồn tại" });
+      }
+
+      if (item.size && product.sizes?.length > 0) {
+        const sizeIndex = product.sizes.findIndex((s) => s.size === item.size);
+
+        if (sizeIndex === -1) {
+          return res.status(400).json({
+            success: false,
+            message: `Size ${item.size} không tồn tại`,
+          });
+        }
+
+        if (product.sizes[sizeIndex].stock < item.quantity) {
+          return res.status(400).json({
+            success: false,
+            message: `${product.name} size ${item.size} không đủ hàng`,
+          });
+        }
+      } else {
+        if (product.stock < item.quantity) {
+          return res
+            .status(400)
+            .json({ success: false, message: `${product.name} không đủ hàng` });
+        }
+      }
+    }
+
+    const totalPrice = items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+
+    const orderId = new mongoose.Types.ObjectId();
+    let momoResponse = null;
+
+    if (paymentMethod === "momo") {
+      momoResponse = await momoService.createPayment({
+        orderId: orderId.toString(),
+        amount: totalPrice,
+        orderInfo: `Thanh toán đơn POS ${orderId}`,
+        returnUrl: process.env.MOMO_RETURN_URL,
+        notifyUrl: process.env.MOMO_NOTIFY_URL,
+      });
+
+      if (Number(momoResponse.resultCode) !== 0) {
+        return res.status(502).json({
+          success: false,
+          message: momoResponse.message || "MoMo không thể tạo giao dịch",
+        });
+      }
+    }
+
+    const order = await Order.create({
+      _id: orderId,
+      user: req.user.id, // nhân viên/admin đang đăng nhập tại quầy POS
+      items: items.map((item) => ({
+        product: item.product,
+        quantity: item.quantity,
+        size: item.size || null,
+        price: item.price,
+        name: item.name,
+        image: item.image,
+      })),
+      totalPrice,
+      customerName: customerName || "Khách tại quầy",
+      phone: phone || "",
+      address: address || "Tại quầy (POS)",
+      note: note || "",
+      paymentMethod,
+      paymentStatus: paymentMethod === "cod" ? "paid" : "pending",
+      status: "pending",
+      paymentInfo: momoResponse
+        ? {
+            requestId: momoResponse.requestId || null,
+            orderId: momoResponse.orderId || orderId.toString(),
+            resultCode: momoResponse.resultCode,
+            message: momoResponse.message,
+            payUrl: momoResponse.payUrl || null,
+            qrCodeUrl: momoResponse.qrCodeUrl || null,
+            deeplink: momoResponse.deeplink || null,
+          }
+        : {},
+    });
+
+    if (paymentMethod === "cod") {
+      await finalizeOrder(order);
+      await order.save();
+    }
+
+    res.json({
+      success: true,
+      message:
+        paymentMethod === "cod"
+          ? "Đã ghi nhận thanh toán tiền mặt"
+          : "Đã tạo mã QR MoMo cho đơn POS",
+      data: {
+        order,
+        momo: momoResponse
+          ? {
+              orderId: momoResponse.orderId || orderId.toString(),
+              requestId: momoResponse.requestId || null,
+              payUrl: momoResponse.payUrl || null,
+              qrCodeUrl: momoResponse.qrCodeUrl || null,
+              deeplink: momoResponse.deeplink || null,
+            }
+          : null,
+      },
+    });
+  } catch (error) {
+    console.error("POS ORDER ERROR:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+module.exports = router;
