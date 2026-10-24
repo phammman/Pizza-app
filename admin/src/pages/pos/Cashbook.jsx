@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import '../../style/pos.css';
 import { FaSearch, FaUpload } from "react-icons/fa";
 import api from "../../services/api";
+import socket from "../../services/socket";
 
 const CashBook = () => {
   const [selectedVoucher, setSelectedVoucher] = useState(null);
@@ -27,6 +28,13 @@ const CashBook = () => {
     };
 
     fetchPosOrders();
+    socket.on("orders:changed", fetchPosOrders);
+    window.addEventListener("realtime:resync", fetchPosOrders);
+
+    return () => {
+      socket.off("orders:changed", fetchPosOrders);
+      window.removeEventListener("realtime:resync", fetchPosOrders);
+    };
   }, []);
 
   const filteredOrders = useMemo(() => orders.filter((order) => {

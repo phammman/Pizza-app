@@ -45,7 +45,7 @@ const parsePage = (query, defaultLimit = 10, maxLimit = 200) => {
 };
 
 // Gắn status + giá trị tồn vào object ingredient (lean)
-const decorate = ({ appliedReceipts, ...ing }) => ({
+const decorate = ({ appliedReceipts, appliedOrders, ...ing }) => ({
   ...ing,
   status: computeStatus(ing.quantity, ing.minStock),
   stockValue: Math.round((ing.quantity || 0) * (ing.importPrice || 0)),
@@ -765,6 +765,7 @@ router.get("/transactions", verifyToken, canView, async (req, res) => {
         { ingredientCode: rx },
         { reason: rx },
         { receiptCode: rx },
+        { orderCode: rx },
         { batchNumber: rx },
         { createdByName: rx },
       ];

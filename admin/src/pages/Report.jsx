@@ -6,6 +6,7 @@ import React, {
 
 import "../style/report.css";
 import api from "../services/api";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 import {
   FaChartLine,
@@ -70,6 +71,8 @@ export default function Reports() {
       }
 
     };
+
+  useRealtimeRefresh(fetchOrders, ["orders:changed"]);
 
   useEffect(() => {
 

@@ -2,9 +2,16 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import ProductList from "./ProductList";
 import { isPromotionActive } from "../untils/promotion";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function PromoSection() {
   const [promoProducts, setPromoProducts] = useState([]);
+  const [realtimeVersion, setRealtimeVersion] = useState(0);
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    ["catalog:changed"],
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -30,7 +37,7 @@ export default function PromoSection() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [realtimeVersion]);
 
   // Không có khuyến mãi nào đang chạy -> không hiển thị section
   if (promoProducts.length === 0) return null;

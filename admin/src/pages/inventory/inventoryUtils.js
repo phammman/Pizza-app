@@ -105,3 +105,44 @@ export const newRequestId = () =>
   typeof crypto !== "undefined" && crypto.randomUUID
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+// ===== Định mức nguyên liệu & tiêu hao theo đơn =====
+
+// Khớp với server/src/utils/units.js
+const MASS = { g: 1, kg: 1000 };
+const VOLUME = { ml: 1, "lít": 1000 };
+
+// Các đơn vị có thể dùng khi nhập định mức cho nguyên liệu có đơn vị kho `unit`
+export const compatibleUnits = (unit) =>
+  unit in MASS ? Object.keys(MASS) : unit in VOLUME ? Object.keys(VOLUME) : [unit];
+
+// Đổi đơn vị (trả null nếu không quy đổi được)
+export const convertQty = (quantity, from, to) => {
+  const table = from in MASS && to in MASS ? MASS : from in VOLUME && to in VOLUME ? VOLUME : null;
+  if (table) return (Number(quantity) * table[from]) / table[to];
+  return from === to ? Number(quantity) : null;
+};
+
+export const CONSUMPTION_STATUS_LABEL = {
+  processing: "Đang xử lý",
+  deducted: "Đã trừ kho",
+  insufficient: "Thiếu nguyên liệu",
+  reverting: "Đang hoàn kho",
+  reverted: "Đã hoàn kho",
+};
+
+export const ORDER_STATUS_LABEL = {
+  pending: "Chờ xác nhận",
+  confirmed: "Đã xác nhận",
+  shipping: "Đang giao",
+  done: "Hoàn thành",
+  cancelled: "Đã hủy",
+};
+
+export const ORDER_TYPE_LABEL = { pos: "POS", online: "Online" };
+
+export const sizeLabel = (s) => (s ? `Size ${s}` : "Mặc định");
+
+// số lượng chính xác hơn (định mức cho 1 sản phẩm có thể rất nhỏ, vd 0,005 kg)
+export const fmtQtyPrecise = (n) =>
+  Number(n || 0).toLocaleString("vi-VN", { maximumFractionDigits: 4 });

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { FaTimes } from "react-icons/fa";
 
-export default function Modal({ title, onClose, children, footer, wide }) {
+export default function Modal({ title, onClose, children, footer, wide, xwide }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -11,7 +11,7 @@ export default function Modal({ title, onClose, children, footer, wide }) {
   return (
     <div className="inv-overlay" onMouseDown={onClose}>
       <div
-        className={`inv-modal ${wide ? "wide" : ""}`}
+        className={`inv-modal ${wide ? "wide" : ""} ${xwide ? "xwide" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

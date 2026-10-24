@@ -1,104 +1,79 @@
 require("dotenv").config();
 
 const app = require("./app");
-
 const connectDB = require("./config/db");
-
-// require("dotenv").config();
 const http = require("http");
-
+const jwt = require("jsonwebtoken");
 const { Server } = require("socket.io");
+const User = require("./models/userModel");
 
-// =========================
-// CREATE HTTP SERVER
-// =========================
-const server =
-  http.createServer(app);
+const server = http.createServer(app);
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+  "http://localhost:5176",
+  "http://localhost:5714",
+  process.env.CLIENT_URL,
+  process.env.ADMIN_URL,
+].filter(Boolean);
 
-// =========================
-// SOCKET IO
-// =========================
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: allowedOrigins,
+    credentials: true,
   },
 });
 
-// SOCKET CONNECT
-io.on(
-  "connection",
-  (socket) => {
+io.use(async (socket, next) => {
+  const token = socket.handshake.auth?.token;
 
-    console.log(
-      "Socket connected:",
-      socket.id
-    );
-
-    socket.on(
-      "disconnect",
-      () => {
-
-        console.log(
-          "Socket disconnected:",
-          socket.id
-        );
-
-      }
-    );
-
+  if (!token) {
+    socket.data.user = null;
+    return next();
   }
-);
 
-// EXPORT IO
-app.set("io", io);
+  try {
+    const claims = jwt.verify(token, process.env.JWT_SECRET);
+    if (!claims.id) {
+      return next(new Error("Token socket không hợp lệ"));
+    }
 
+    const account = await User.findById(claims.id)
+      .select("role isActive")
+      .lean();
+    if (!account || account.isActive === false) {
+      return next(new Error("Tài khoản socket không còn hoạt động"));
+    }
 
-
-io.on(
-  "connection",
-  (socket) => {
-
-    console.log(
-      "Socket connected:",
-      socket.id
-    );
-
-    // ✅ THÊM: user join vào room riêng của họ
-    socket.on("join", (userId) => {
-      if (userId) {
-        socket.join(`user_${userId}`);
-        console.log(`Socket ${socket.id} joined room user_${userId}`);
-      }
-    });
-
-    socket.on(
-      "disconnect",
-      () => {
-        console.log(
-          "Socket disconnected:",
-          socket.id
-        );
-      }
-    );
-
+    socket.data.user = { id: claims.id, role: account.role };
+    return next();
+  } catch (error) {
+    return next(new Error("Token socket không hợp lệ"));
   }
-);
-
-const PORT =
-  process.env.PORT || 5000;
-
-// =========================
-// CONNECT DATABASE
-// =========================
-connectDB().then(() => {
-
-  server.listen(PORT, () => {
-
-    console.log(
-      `Server đang chạy tại http://localhost:${PORT}`
-    );
-
-  });
-
 });
 
+io.on("connection", (socket) => {
+  const user = socket.data.user;
+
+  if (user) {
+    socket.join(`user_${user.id}`);
+    if (["admin", "manager", "staff"].includes(user.role)) {
+      socket.join("staff");
+    }
+  }
+
+  socket.on("disconnect", (reason) => {
+    console.log(`Socket disconnected: ${socket.id} (${reason})`);
+  });
+});
+
+app.set("io", io);
+
+const PORT = process.env.PORT || 5000;
+
+connectDB().then(() => {
+  server.listen(PORT, () => {
+    console.log(`Server đang chạy tại http://localhost:${PORT}`);
+  });
+});

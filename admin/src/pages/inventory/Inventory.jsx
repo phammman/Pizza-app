@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { FaPlus, FaWarehouse, FaExchangeAlt, FaExclamationTriangle, FaFileInvoice } from "react-icons/fa";
 
 import api from "../../services/api";
+import socket from "../../services/socket";
 import { getRole, canManageInventory, canOperateInventory } from "../../untils/auth";
 import { errMsg } from "./inventoryUtils";
 
@@ -12,6 +13,8 @@ import IngredientsTab from "./IngredientsTab";
 import HistoryTab from "./HistoryTab";
 import ReceiptsTab from "./ReceiptsTab";
 import SuppliersTab from "./SuppliersTab";
+import RecipesTab from "./RecipesTab";
+import ConsumptionsTab from "./ConsumptionsTab";
 import IngredientFormModal from "./IngredientFormModal";
 import IngredientDetailModal from "./IngredientDetailModal";
 import StockModal from "./StockModal";
@@ -24,6 +27,8 @@ const TABS = [
   ["history", "Lịch sử kho"],
   ["receipts", "Phiếu nhập"],
   ["suppliers", "Nhà cung cấp"],
+  ["recipes", "Định mức"],
+  ["consumptions", "Tiêu hao theo đơn"],
 ];
 const TAB_KEYS = TABS.map(([k]) => k);
 
@@ -39,6 +44,8 @@ export default function Inventory() {
   const tab = TAB_KEYS.includes(params.get("tab")) ? params.get("tab") : "overview";
   const setTab = useCallback((t) => setParams({ tab: t }), [setParams]);
   const [listStatus, setListStatus] = useState("");
+  const [consStatus, setConsStatus] = useState("");
+  const [consSummary, setConsSummary] = useState(null);
   const [stats, setStats] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -55,6 +62,12 @@ export default function Inventory() {
       .then((res) => !cancelled && setStats(res.data.data))
       .catch((e) => !cancelled && toast.error(errMsg(e, "Không tải được số liệu kho")));
 
+    // số đơn hàng chưa trừ được nguyên liệu (để cảnh báo)
+    api
+      .get("/consumptions/summary")
+      .then((res) => !cancelled && setConsSummary(res.data.data))
+      .catch(() => {});
+
     return () => {
       cancelled = true;
     };
@@ -64,9 +77,24 @@ export default function Inventory() {
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
   const closeDetail = useCallback(() => setDetailId(null), []);
 
+  useEffect(() => {
+    socket.on("inventory:changed", refresh);
+    window.addEventListener("realtime:resync", refresh);
+
+    return () => {
+      socket.off("inventory:changed", refresh);
+      window.removeEventListener("realtime:resync", refresh);
+    };
+  }, [refresh]);
+
   const goList = (status = "") => {
     setListStatus(status);
     setTab("ingredients");
+  };
+
+  const goConsumptions = (status = "") => {
+    setConsStatus(status);
+    setTab("consumptions");
   };
 
   const openStock = (ingredient, type = "import") => {
@@ -117,9 +145,22 @@ export default function Inventory() {
         </div>
       )}
 
+      {consSummary?.insufficient > 0 && (
+        <div className="inv-banner" role="alert">
+          <FaExclamationTriangle />
+          <span>
+            <b>{consSummary.insufficient} đơn hàng chưa trừ được nguyên liệu</b> do không đủ tồn kho
+            {" "}— nhập thêm hàng rồi trừ lại.
+          </span>
+          <button onClick={() => goConsumptions("insufficient")}>Xem đơn</button>
+        </div>
+      )}
+
       <div className="inv-tabs">
         {TABS.map(([key, label]) => (
-          <button key={key} className={tab === key ? "active" : ""} onClick={() => (key === "ingredients" ? goList("") : setTab(key))}>
+          <button key={key} className={tab === key ? "active" : ""} onClick={() =>
+              key === "ingredients" ? goList("") : key === "consumptions" ? goConsumptions("") : setTab(key)
+            }>
             {label}
           </button>
         ))}
@@ -153,6 +194,20 @@ export default function Inventory() {
 
       {tab === "receipts" && (
         <ReceiptsTab refreshKey={refreshKey} canOperate={canOperate} onChanged={refresh} />
+      )}
+
+      {tab === "recipes" && (
+        <RecipesTab refreshKey={refreshKey} canManage={canManage} onChanged={refresh} />
+      )}
+
+      {tab === "consumptions" && (
+        <ConsumptionsTab
+          key={consStatus}
+          refreshKey={refreshKey}
+          initialStatus={consStatus}
+          canOperate={canOperate}
+          onChanged={refresh}
+        />
       )}
 
       {tab === "suppliers" && (

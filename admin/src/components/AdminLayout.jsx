@@ -5,6 +5,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import ModalAccount from "./ModalAccount";
 import api from "../services/api";
+import { syncSocketAuth } from "../services/socket";
 import { ROLE_LABEL } from "../untils/auth";
 
 export default function AdminLayout() {
@@ -54,6 +55,7 @@ export default function AdminLayout() {
         if (!["admin", "manager", "staff"].includes(user?.role)) {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
+          syncSocketAuth();
           window.location.href = "http://localhost:5173/login";
           return;
         }

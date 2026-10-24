@@ -19,6 +19,7 @@ import {
 import CartIcon from "./CartIcon";
 
 import api from "../services/api";
+import { syncSocketAuth } from "../services/socket";
 
 import {
   FaArrowRightFromBracket,
@@ -300,6 +301,8 @@ export default function Header() {
     const handleAuthChanged =
       () => {
 
+        setShowAccountMenu(false);
+
         loadUser();
 
         fetchCartCount();
@@ -347,9 +350,13 @@ export default function Header() {
   // =========================
   const handleLogout = () => {
 
+    setShowAccountMenu(false);
+
     localStorage.removeItem("token");
 
     localStorage.removeItem("user");
+
+    syncSocketAuth();
 
     setUser(null);
 
@@ -422,7 +429,11 @@ export default function Header() {
 
             <div className="account-section">
               {!user ? (
-                <Link to="/login" className="header-user">
+                <Link
+                  to="/login"
+                  className="header-user"
+                  onClick={() => setShowAccountMenu(false)}
+                >
                   <span className="header-login-icon" aria-hidden="true">
                     <FaUser />
                   </span>
@@ -432,6 +443,7 @@ export default function Header() {
               ) : (
                 <div className="account-dropdown-wrapper" ref={accountRef}>
                   <button
+                    type="button"
                     className="account-trigger"
                     onClick={() => setShowAccountMenu(!showAccountMenu)}
                   >
@@ -507,4 +519,3 @@ export default function Header() {
     </>
   );
 }
-

@@ -9,6 +9,7 @@ import "../style/productDetail.css";
 import ProductCard from "../components/ProductCard";
 import PromotionCountdown, { usePromotionCountdown } from "../components/PromotionCountdown";
 import { applyPromotion } from "../untils/promotion";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function ProductDetail() {
 
@@ -41,6 +42,12 @@ export default function ProductDetail() {
 
   const [loading, setLoading] =
     useState(true);
+  const [realtimeVersion, setRealtimeVersion] = useState(0);
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    "catalog:changed",
+  );
 
   // =========================
   // CATEGORY NAME
@@ -195,7 +202,7 @@ export default function ProductDetail() {
       behavior: "smooth",
     });
 
-  }, [id]);
+  }, [id, realtimeVersion]);
 
   // =========================
   // TOAST
@@ -480,7 +487,7 @@ export default function ProductDetail() {
                     color: "#1a1a1a",
                   }}
                 >
-                  1.2k
+                  {(product.soldCount || 0).toLocaleString("vi-VN")}
                 </strong>
 
               </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import ProductList from "./ProductList"
 import api from "../services/api"
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh"
 
 export default function MenuSection() {
   const [pizzaProducts, setPizzaProducts] = useState([])
@@ -10,6 +11,12 @@ export default function MenuSection() {
   const [appetizerProducts, setAppetizerProducts] = useState([])
   const [saladProducts, setSaladProducts] = useState([])
   const [drinkProducts, setDrinkProducts] = useState([])
+  const [realtimeVersion, setRealtimeVersion] = useState(0)
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    "catalog:changed",
+  )
 
   useEffect(() => {
   const fetchProducts = async () => {
@@ -41,7 +48,7 @@ export default function MenuSection() {
   }
 
   fetchProducts()
-}, [])
+}, [realtimeVersion])
 
   return (
     <>

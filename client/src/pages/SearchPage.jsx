@@ -10,6 +10,7 @@ import {
 import api from "../services/api";
 
 import ProductCard from "../components/ProductCard";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function SearchPage() {
 
@@ -21,6 +22,7 @@ export default function SearchPage() {
 
   const keyword =
     searchParams.get("q");
+  const [realtimeVersion, setRealtimeVersion] = useState(0);
 
   // ======================
   // FETCH PRODUCTS
@@ -51,7 +53,12 @@ export default function SearchPage() {
 
     fetchProducts();
 
-  }, [keyword]);
+  }, [keyword, realtimeVersion]);
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    "catalog:changed",
+  );
 
   return (
 

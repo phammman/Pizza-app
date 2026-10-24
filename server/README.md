@@ -30,3 +30,18 @@ Notes
 - `POST /api/delivery/quote` and `POST /api/orders/checkout` use OSRM driving routes. The server computes the distance, rounds billable distance up to the next kilometer, then applies `baseFee + billableKm * feePerKm`. Checkout never trusts a client-supplied fee.
 - Set `OSRM_BASE_URL` to an owned or contracted OSRM-compatible routing service for production. The default public OSRM router and Photon autocomplete/reverse-geocoding endpoint are community services with shared capacity and usage limits; use a suitable hosted provider or self-host these services for production traffic. OpenStreetMap tile usage policy also applies.
 - New orders keep an immutable address/coordinate, road-distance, delivery-fee, item-subtotal, and total snapshot. Later restaurant pricing changes do not alter existing orders.
+
+# Real-time updates
+
+The API server uses Socket.IO on the same HTTP port. Set `VITE_API_URL` in either frontend to the server origin (for example, `http://localhost:5000`) when the API is hosted somewhere other than the default. Do not append `/api`.
+
+Authenticated sockets send the existing JWT in the Socket.IO handshake. The server checks the token and current active account/role against MongoDB, then joins the account to its private `user_<id>` room; Admin, Manager, and Staff accounts also join the `staff` room. Clients cannot join rooms by sending a user ID.
+
+Events are invalidation notifications; clients fetch the authoritative records through their existing, role-protected REST endpoints:
+
+- `catalog:changed` is a payload-free public event for product/category/promotion and product-stock changes.
+- `orders:changed` (`{ type: "created" | "updated" | "cancelled" }`), `dashboard:changed`, and `inventory:changed` are sent only to staff.
+- `order_status_updated` (`{ orderId, status, paymentStatus }`) and `order_info_updated` (`{ orderId }`) are sent only to the order owner's private room.
+- `cart:changed` is sent only to the authenticated cart owner's private room.
+
+Events are emitted only after successful mutation responses. Frontends re-fetch the currently displayed data after an event and after every socket reconnection, so changes made while offline are recovered without a page reload. Category create/update/delete operations require an Admin or Manager token.

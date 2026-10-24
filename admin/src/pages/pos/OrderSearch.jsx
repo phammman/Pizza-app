@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import '../../style/pos.css';
-import { FaSearch } from "react-icons/fa";
+import { FaCreditCard, FaSearch, FaUser } from "react-icons/fa";
 import api from "../../services/api";
+import socket from "../../services/socket";
 
 function OrderSearch() {
   const [search, setSearch] = useState("");
@@ -24,6 +25,13 @@ function OrderSearch() {
     };
 
     fetchPosOrders();
+    socket.on("orders:changed", fetchPosOrders);
+    window.addEventListener("realtime:resync", fetchPosOrders);
+
+    return () => {
+      socket.off("orders:changed", fetchPosOrders);
+      window.removeEventListener("realtime:resync", fetchPosOrders);
+    };
   }, []);
 
   const filteredOrders = orders.filter(order =>
@@ -34,6 +42,14 @@ function OrderSearch() {
 
   const formatDate = (date) => new Date(date).toLocaleString("vi-VN");
   const formatCurrency = (value) => (value || 0).toLocaleString("vi-VN");
+  const getPaymentMethodLabel = (method) => (
+    method === "momo" ? "MoMo" : "Tiền mặt"
+  );
+  const handlePrintOrder = () => {
+    if (!selectedOrder) return;
+    window.print();
+  };
+
   const getProductImage = (item) => {
     const image = item.image || item.product?.image;
     if (!image) return "";
@@ -113,19 +129,21 @@ function OrderSearch() {
 
               <div className="order-detail-actions">
                 <button className="refund-btn">Hoàn trả</button>
-                <button className="print-btn">In hóa đơn</button>
+                <button type="button" className="print-btn" onClick={handlePrintOrder}>
+                  In hóa đơn
+                </button>
               </div>
             </div>
 
             {/* Thông tin tạo & phụ trách */}
             <div className="order-info-section">
               <div className="info-row">
-                <span>📝</span>
+                <span aria-hidden="true"><FaUser /></span>
                 <p>Khách hàng: {selectedOrder.customerName || "Khách tại quầy"}</p>
               </div>
               <div className="info-row">
-                <span>👤</span>
-                <p>Phương thức: MoMo</p>
+                <span aria-hidden="true"><FaCreditCard /></span>
+                <p>Phương thức: {getPaymentMethodLabel(selectedOrder.paymentMethod)}</p>
               </div>
             </div>
 
@@ -178,6 +196,51 @@ function OrderSearch() {
                   <div className="final-debt">0đ</div>
                 </div>
               </div>
+
+              <section className="order-search-print-receipt" aria-label="Hóa đơn in">
+                <header className="receipt-header">
+                  <h1>PIZZA POS</h1>
+                  <p>HÓA ĐƠN BÁN HÀNG</p>
+                  <strong>Mã đơn: #{selectedOrder._id}</strong>
+                  <span>{formatDate(selectedOrder.createdAt)}</span>
+                </header>
+
+                <div className="receipt-customer">
+                  <span>Khách hàng: {selectedOrder.customerName || "Khách tại quầy"}</span>
+                  {selectedOrder.phone && <span>Số điện thoại: {selectedOrder.phone}</span>}
+                  <span>Thanh toán: {getPaymentMethodLabel(selectedOrder.paymentMethod)}</span>
+                </div>
+
+                <table className="receipt-items">
+                  <thead>
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>SL</th>
+                      <th>Đơn giá</th>
+                      <th>Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedOrder.items.map((item, index) => (
+                      <tr key={item._id || index}>
+                        <td>
+                          {item.name || item.product?.name || "Sản phẩm"}
+                          {item.size && <small>Size {item.size}</small>}
+                        </td>
+                        <td>{item.quantity}</td>
+                        <td>{formatCurrency(item.price)}đ</td>
+                        <td>{formatCurrency(item.price * item.quantity)}đ</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div className="receipt-total">
+                  <strong>TỔNG THANH TOÁN</strong>
+                  <strong>{formatCurrency(selectedOrder.totalPrice)}đ</strong>
+                </div>
+                <footer className="receipt-footer">Cảm ơn quý khách và hẹn gặp lại!</footer>
+              </section>
             </div>
           </div>
         ) : (

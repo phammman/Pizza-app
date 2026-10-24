@@ -239,4 +239,164 @@ hr{
     margin-left:270px;
 }
 
+@media (max-width: 900px) {
+    .sidebar {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        z-index: 1001;
+        display: flex;
+        width: 100%;
+        height: 58px;
+        gap: 6px;
+        padding: 7px 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+    }
+
+    .item-sidebar {
+        flex: 0 0 auto;
+    }
+
+    .menu-item {
+        min-height: 42px;
+        gap: 8px;
+        padding: 10px 12px;
+        white-space: nowrap;
+    }
+
+    .topbar {
+        left: 0;
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .left {
+        flex: 0 0 220px;
+        width: auto;
+    }
+
+    .right {
+        min-width: 0;
+        gap: 12px;
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .content-bar {
+        height: calc(100dvh - 118px);
+        margin-top: 118px;
+    }
+
+    .content {
+        min-width: 0;
+        margin-left: 0;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-container {
+        min-height: 100dvh;
+        height: 100dvh;
+    }
+
+    .topbar,
+    .left {
+        height: 56px;
+    }
+
+    .left {
+        flex: 0 0 auto;
+        gap: 10px;
+        padding: 0 12px;
+    }
+
+    .left h3 {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .right {
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .right > .search-icon {
+        display: none;
+    }
+
+    .user {
+        width: auto;
+        max-width: 150px;
+        gap: 6px;
+        justify-content: flex-end;
+        padding: 0 6px;
+    }
+
+    .user img {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+    }
+
+    .user > span {
+        overflow: hidden;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar {
+        top: 56px;
+        height: 54px;
+        padding: 6px 8px;
+    }
+
+    .menu-item {
+        min-height: 42px;
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+
+    .content-bar {
+        height: calc(100dvh - 110px);
+        margin-top: 110px;
+    }
+
+    .content {
+        padding: 12px;
+    }
+
+    .content table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .content input,
+    .content select,
+    .content textarea {
+        max-width: 100%;
+        min-height: 42px;
+        font-size: 16px;
+    }
+
+    .content button {
+        min-height: 42px;
+        touch-action: manipulation;
+    }
+
+    .modal,
+    [role="dialog"] {
+        max-width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+    }
+}
 

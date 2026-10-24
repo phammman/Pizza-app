@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import api from "../../services/api";
@@ -7,6 +7,7 @@ import "../../style/products.css";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import { getRole, canEditCatalog } from "../../untils/auth";
+import useRealtimeRefresh from "../../hooks/useRealtimeRefresh";
 
 import {
   FaPlus,
@@ -89,11 +90,7 @@ export default function Products() {
 
   };
 
-  useEffect(() => {
-
-    fetchProducts();
-
-  }, []);
+  useRealtimeRefresh(fetchProducts, "catalog:changed", true);
 
   // =========================
   // FILTER + SORT

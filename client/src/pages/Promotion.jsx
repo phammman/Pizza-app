@@ -4,12 +4,19 @@ import api from "../services/api";
 import ProductCard from "../components/ProductCard";
 import SkeletonCard from "../components/SkeletonCard";
 import { isPromotionActive } from "../untils/promotion";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function Promotion() {
   const navigate = useNavigate();
 
   const [promoProducts, setPromoProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [realtimeVersion, setRealtimeVersion] = useState(0);
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    "catalog:changed",
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -40,7 +47,7 @@ export default function Promotion() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [realtimeVersion]);
 
   return (
     <div className="promotionList">

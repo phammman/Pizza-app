@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import "../style/dashboard.css";
 import api from "../services/api";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 import {
   FaMoneyBillWave,
@@ -40,9 +41,7 @@ export default function Dashboard() {
     }
   };
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
+  useRealtimeRefresh(fetchDashboard, ["dashboard:changed"], true);
 
   if (!stats) return <h2>Loading...</h2>;
 

@@ -130,33 +130,26 @@ export default function Orders() {
   useEffect(() => {
     fetchOrders();
 
-    socket.on("new_order", (newOrder) => {
-      setOrders((prev) => [newOrder, ...prev]);
-      const audio = new Audio(notificationSound);
-      audio.play();
-      toast.success(`Đơn hàng mới từ ${newOrder.customerName}`);
-    });
+    const handleOrdersChanged = ({ type } = {}) => {
+      fetchOrders();
+      if (type === "created") {
+        const audio = new Audio(notificationSound);
+        void audio.play().catch((error) => {
+          console.warn("Không thể phát âm báo đơn hàng:", error);
+        });
+        toast.success("Có đơn hàng mới");
+      } else if (type === "cancelled") {
+        toast.warning("Có đơn hàng vừa bị hủy");
+      }
+    };
+    const handleReconnect = () => fetchOrders();
 
-    // thêm: cập nhật real time khi đơn bị sửa
-    socket.on("order_updated", (updatedOrder) => {
-      setOrders((prev) =>
-        prev.map((o) => (o._id === updatedOrder._id ? updatedOrder : o))
-      );
-      toast.info(`Đơn #${updatedOrder._id.slice(-7)} vừa được cập nhật`);
-    });
-
-    // thêm: cập nhật real time khi đơn bị hủy
-    socket.on("order_cancelled", (cancelledOrder) => {
-      setOrders((prev) =>
-        prev.map((o) => (o._id === cancelledOrder._id ? cancelledOrder : o))
-      );
-      toast.warning(`Đơn #${cancelledOrder._id.slice(-7)} đã bị hủy`);
-    });
+    socket.on("orders:changed", handleOrdersChanged);
+    window.addEventListener("realtime:resync", handleReconnect);
 
     return () => {
-      socket.off("new_order");
-      socket.off("order_updated");   // cleanup
-      socket.off("order_cancelled"); // cleanup
+      socket.off("orders:changed", handleOrdersChanged);
+      window.removeEventListener("realtime:resync", handleReconnect);
     };
   }, []);
 
@@ -167,7 +160,7 @@ export default function Orders() {
   const updateStatus = async (orderId, status) => {
     try {
       const token = localStorage.getItem("token");
-      await api.put(
+      const res = await api.put(
         `/orders/${orderId}/status`,
         { status },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -176,9 +169,12 @@ export default function Orders() {
         prev.map((o) => (o._id === orderId ? { ...o, status } : o))
       );
       // toast.success(`Cập nhật trạng thái thành công`); // thêm
+      // cảnh báo định mức (vd món chưa có định mức nguyên liệu)
+      if (res.data.warning) toast.warning(res.data.warning);
     } catch (error) {
       console.log(error);
-      toast.error(`Cập nhật thất bại`); // thêm
+      // hiện đúng lý do từ server (vd: không đủ nguyên liệu)
+      toast.error(error.response?.data?.message || `Cập nhật thất bại`); // thêm
     }
   };
 
@@ -1049,4 +1045,3 @@ export default function Orders() {
   );
 
 }
-

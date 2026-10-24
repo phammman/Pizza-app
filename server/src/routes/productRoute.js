@@ -3,6 +3,7 @@ const multer = require("multer");
 
 const Product = require("../models/productModel");
 const Category = require("../models/categoryModel");
+const Order = require("../models/orderModel");
 
 const { verifyToken, requireAdmin, requireRole } = require("../middlewares/authMiddleware");
 
@@ -285,9 +286,40 @@ router.get("/:id", async (req, res) => {
   try {
     const product = await Product.findById(req.params.id).populate("category");
 
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy sản phẩm",
+      });
+    }
+
+    const [sales] = await Order.aggregate([
+      {
+        $match: {
+          status: { $ne: "cancelled" },
+          paymentStatus: { $nin: ["failed", "refunded"] },
+          $or: [
+            { paymentMethod: { $ne: "momo" } },
+            { paymentStatus: "paid" },
+          ],
+        },
+      },
+      { $unwind: "$items" },
+      { $match: { "items.product": product._id } },
+      {
+        $group: {
+          _id: null,
+          soldCount: { $sum: "$items.quantity" },
+        },
+      },
+    ]);
+
     res.json({
       success: true,
-      data: product,
+      data: {
+        ...product.toObject(),
+        soldCount: sales?.soldCount || 0,
+      },
     });
   } catch (error) {
     res.status(500).json({

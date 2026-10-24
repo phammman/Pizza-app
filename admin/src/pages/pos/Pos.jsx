@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import "../../style/pos.css";
 import AddPos from "./AddPos";
 import api from "../../services/api";
+import socket from "../../services/socket";
 import { toast } from "react-toastify";
 import QRCode from "qrcode";
 
@@ -250,8 +251,16 @@ function Pos() {
 
   };
 
-  fetchProducts();
+  const handleReconnect = () => fetchProducts();
 
+  fetchProducts();
+  socket.on("catalog:changed", fetchProducts);
+  window.addEventListener("realtime:resync", handleReconnect);
+
+  return () => {
+    socket.off("catalog:changed", fetchProducts);
+    window.removeEventListener("realtime:resync", handleReconnect);
+  };
 }, [search]);
 
   const handleAddProduct = (product) => {

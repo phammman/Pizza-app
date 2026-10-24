@@ -49,6 +49,10 @@ const stockTransactionSchema = new mongoose.Schema(
     batchNumber: { type: String, default: "" },
     expiryDate: { type: Date, default: null },
 
+    // Liên kết với đơn hàng (giao dịch sinh ra khi đơn trừ / hoàn nguyên liệu)
+    order: { type: mongoose.Schema.Types.ObjectId, ref: "Order" },
+    orderCode: { type: String, default: "" },
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -65,6 +69,12 @@ stockTransactionSchema.index({ createdAt: -1 });
 stockTransactionSchema.index(
   { receipt: 1, receiptItem: 1 },
   { unique: true, partialFilterExpression: { receiptItem: { $exists: true } } },
+);
+
+// Mỗi đơn hàng chỉ có 1 giao dịch xuất (export) và 1 giao dịch hoàn (adjust) cho mỗi nguyên liệu.
+stockTransactionSchema.index(
+  { order: 1, ingredient: 1, type: 1 },
+  { unique: true, partialFilterExpression: { order: { $exists: true } } },
 );
 
 const StockTransaction = mongoose.model(

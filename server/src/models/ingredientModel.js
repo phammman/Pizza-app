@@ -106,6 +106,15 @@ const ingredientSchema = new mongoose.Schema(
       default: [],
       select: false,
     },
+
+    // Dấu vết các đơn hàng đã trừ nguyên liệu này ("<orderId>").
+    // Ghi cùng lúc với $inc quantity (atomic) -> 1 đơn không bao giờ trừ 2 lần cùng nguyên liệu.
+    // Tách riêng khỏi appliedReceipts vì số đơn lớn hơn nhiều; giữ 2000 dấu vết gần nhất.
+    appliedOrders: {
+      type: [String],
+      default: [],
+      select: false,
+    },
   },
   { timestamps: true },
 );

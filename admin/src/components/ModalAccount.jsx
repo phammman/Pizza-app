@@ -1,11 +1,13 @@
 import { FaUserCircle, FaSignOutAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { syncSocketAuth } from "../services/socket";
 
 export default function ModalAccount() {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    syncSocketAuth();
     window.location.href = "http://localhost:5173/login";
   };
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import ProductCard from "../components/ProductCard";
 import SkeletonCard from "../components/SkeletonCard";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function Appetizer() {
   const [products, setProducts] = useState([]);
@@ -12,6 +13,12 @@ export default function Appetizer() {
   const [sort, setSort] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [realtimeVersion, setRealtimeVersion] = useState(0);
+
+  useRealtimeRefresh(
+    () => setRealtimeVersion((version) => version + 1),
+    "catalog:changed",
+  );
 
   // Debounce search
   useEffect(() => {
@@ -43,7 +50,7 @@ export default function Appetizer() {
     };
 
     fetchProducts();
-  }, [search, sort, page]);
+  }, [search, sort, page, realtimeVersion]);
 
   return (
     <>

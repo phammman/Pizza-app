@@ -15,8 +15,24 @@ const {
 // Xem đơn hàng (trang Đơn hàng, POS): admin, manager, staff đều được xem
 const canViewOrders = requireRole("admin", "manager", "staff");
 const momoService = require("../services/momoService");
+const ingredientConsumption = require("../services/ingredientConsumptionService");
 const { calculateDeliveryQuote } = require("../services/deliveryService");
 const { reverseVietnameseAddress } = require("../services/geocodingService");
+
+// Đơn ở các trạng thái này thì nguyên liệu đã/phải được trừ theo định mức
+const CONSUME_STATUSES = ["confirmed", "shipping", "done"];
+
+// Trả lỗi nghiệp vụ của việc trừ nguyên liệu (409 + chi tiết thiếu); lỗi khác ném tiếp
+const replyConsumptionError = (res, error) => {
+  if (error instanceof ingredientConsumption.ConsumptionError) {
+    return res.status(error.status).json({
+      success: false,
+      message: error.message,
+      data: { shortages: error.shortages || [] },
+    });
+  }
+  throw error;
+};
 
 const isPosOrder = (order) => order.note?.startsWith("Đơn POS:");
 
@@ -203,6 +219,30 @@ router.post("/checkout", verifyToken, async (req, res) => {
       });
     }
 
+    // Kiểm tra nguyên liệu theo định mức trước khi tính tiền.
+    // Khách chỉ thấy tên món tạm hết, không lộ tên nguyên liệu nội bộ.
+    try {
+      await ingredientConsumption.precheckAvailability(pricedItems);
+    } catch (error) {
+      if (error instanceof ingredientConsumption.ConsumptionError) {
+        const unavailableNames = [
+          ...new Set(
+            (error.shortages || [])
+              .map((shortage) => shortage.productName || shortage.name)
+              .filter(Boolean),
+          ),
+        ];
+
+        return res.status(400).json({
+          success: false,
+          message: unavailableNames.length
+            ? `${unavailableNames.join(", ")} tạm thời hết nguyên liệu`
+            : "Một số món tạm thời hết nguyên liệu",
+        });
+      }
+      throw error;
+    }
+
     const itemSubtotal = pricedItems.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
@@ -220,8 +260,12 @@ router.post("/checkout", verifyToken, async (req, res) => {
       deliveryAddress.latitude,
       deliveryAddress.longitude,
     );
-    await reverseVietnameseAddress(deliverySettings.latitude, deliverySettings.longitude);
-    const vietnameseAddress = customerAddressFeature.properties.formattedAddress;
+    await reverseVietnameseAddress(
+      deliverySettings.latitude,
+      deliverySettings.longitude,
+    );
+    const vietnameseAddress =
+      customerAddressFeature.properties.formattedAddress;
 
     const deliveryQuote = await calculateDeliveryQuote(
       deliverySettings,
@@ -288,13 +332,18 @@ router.post("/checkout", verifyToken, async (req, res) => {
         await order.save();
 
         await removeOrderItemsFromCart(order);
+        req.app.get("io").to(`user_${order.user.toString()}`).emit(
+          "order_status_updated",
+          {
+            orderId: order._id.toString(),
+            status: order.status,
+            paymentStatus: order.paymentStatus,
+          },
+        );
 
-        const io = req.app.get("io");
         const populatedOrder = await Order.findById(order._id)
-          .populate("user")
+          .populate("user", "name email phone role")
           .populate("items.product");
-
-        io.emit("new_order", populatedOrder);
 
         return res.json({
           success: true,
@@ -324,13 +373,18 @@ router.post("/checkout", verifyToken, async (req, res) => {
 
     await finalizeOrder(order);
     await order.save();
+    req.app.get("io").to(`user_${order.user.toString()}`).emit(
+      "order_status_updated",
+      {
+        orderId: order._id.toString(),
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+      },
+    );
 
-    const io = req.app.get("io");
     const populatedOrder = await Order.findById(order._id)
-      .populate("user")
+      .populate("user", "name email phone role")
       .populate("items.product");
-
-    io.emit("new_order", populatedOrder);
 
     res.json({
       success: true,
@@ -405,13 +459,19 @@ router.post("/momo/ipn", async (req, res) => {
 
         await order.save();
 
-        const io = req.app.get("io");
+        // Trừ nguyên liệu sau khi đã ghi nhận thanh toán.
+        // Lỗi chỉ ghi log, không làm hỏng phản hồi IPN cho MoMo.
+        try {
+          await ingredientConsumption.consumeOrder(order);
+        } catch (consumeError) {
+          console.error("MOMO IPN CONSUME INGREDIENT ERROR:", consumeError);
+        }
 
-        io.emit("order_updated", order);
+        const io = req.app.get("io");
 
         if (!isPosOrder(order)) {
           io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
-            orderId: order._id,
+            orderId: order._id.toString(),
             status: order.status,
             paymentStatus: order.paymentStatus,
           });
@@ -446,7 +506,7 @@ router.post("/momo/ipn", async (req, res) => {
 
     if (!isPosOrder(order)) {
       io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
-        orderId: order._id,
+        orderId: order._id.toString(),
         status: order.status,
         paymentStatus: order.paymentStatus,
       });
@@ -487,7 +547,7 @@ router.get("/my-orders", verifyToken, async (req, res) => {
 router.get("/admin/all", verifyToken, canViewOrders, async (req, res) => {
   try {
     const orders = await Order.find()
-      .populate("user")
+      .populate("user", "name email phone role")
       .populate("items.product")
       .sort({ createdAt: -1 });
 
@@ -539,16 +599,17 @@ router.patch("/:id/cancel", verifyToken, async (req, res) => {
     order.cancelReason = req.body.reason || "";
     order.cancelledAt = new Date();
 
+    // Hoàn nguyên liệu nếu đã bị trừ trước đó
+    await ingredientConsumption.revertOrder(order);
+
     await restoreOrderStock(order);
 
     await order.save();
 
     const io = req.app.get("io");
 
-    io.emit("order_cancelled", order);
-
     io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
-      orderId: order._id,
+      orderId: order._id.toString(),
       status: order.status,
       paymentStatus: order.paymentStatus,
     });
@@ -611,19 +672,20 @@ router.patch("/:id", verifyToken, async (req, res) => {
 
       const deliverySettings = await DeliverySettings.findOne().lean();
       if (!deliverySettings) {
-        return res
-          .status(503)
-          .json({
-            success: false,
-            message: "Nhà hàng chưa cấu hình phí giao hàng",
-          });
+        return res.status(503).json({
+          success: false,
+          message: "Nhà hàng chưa cấu hình phí giao hàng",
+        });
       }
 
       const addressFeature = await reverseVietnameseAddress(
         deliveryAddress.latitude,
         deliveryAddress.longitude,
       );
-      await reverseVietnameseAddress(deliverySettings.latitude, deliverySettings.longitude);
+      await reverseVietnameseAddress(
+        deliverySettings.latitude,
+        deliverySettings.longitude,
+      );
       const vietnameseAddress = addressFeature.properties.formattedAddress;
       const deliveryQuote = await calculateDeliveryQuote(
         deliverySettings,
@@ -666,9 +728,9 @@ router.patch("/:id", verifyToken, async (req, res) => {
 
     const io = req.app.get("io");
 
-    io.emit("order_updated", order);
-
-    io.to(`user_${order.user.toString()}`).emit("order_info_updated", order);
+    io.to(`user_${order.user.toString()}`).emit("order_info_updated", {
+      orderId: order._id.toString(),
+    });
 
     res.json({
       success: true,
@@ -686,7 +748,7 @@ router.patch("/:id", verifyToken, async (req, res) => {
 router.get("/pos-orders", verifyToken, canViewOrders, async (req, res) => {
   try {
     const orders = await Order.find({ note: /^Đơn POS:/ })
-      .populate("user")
+      .populate("user", "name email phone role")
       .populate("items.product")
       .sort({ createdAt: -1 });
 
@@ -706,7 +768,7 @@ router.get("/pos-orders", verifyToken, canViewOrders, async (req, res) => {
 router.get("/:id", verifyToken, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id)
-      .populate("user")
+      .populate("user", "name email phone role")
       .populate("items.product");
 
     if (!order) {
@@ -716,10 +778,10 @@ router.get("/:id", verifyToken, async (req, res) => {
       });
     }
 
-    const isAdmin = req.user.role === "admin";
+    const isStaff = ["admin", "manager", "staff"].includes(req.user.role);
     const isOwner = order.user?._id?.toString() === req.user.id.toString();
 
-    if (!isAdmin && !isOwner) {
+    if (!isStaff && !isOwner) {
       return res.status(403).json({
         success: false,
         message: "Bạn không có quyền xem đơn hàng này",
@@ -738,7 +800,7 @@ router.get("/:id", verifyToken, async (req, res) => {
   }
 });
 
-router.put("/:id/status", verifyToken, async (req, res) => {
+router.put("/:id/status", verifyToken, canViewOrders, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id).populate("items.product");
 
@@ -764,6 +826,29 @@ router.put("/:id/status", verifyToken, async (req, res) => {
       });
     }
 
+    // Xử lý nguyên liệu TRƯỚC khi đổi trạng thái.
+    // Lỗi CONFIG chỉ cảnh báo; các lỗi khác trả 409 và đơn giữ nguyên trạng thái cũ.
+    let consumptionWarning = null;
+
+    try {
+      if (req.body.status === "cancelled") {
+        await ingredientConsumption.revertOrder(order);
+      } else if (CONSUME_STATUSES.includes(req.body.status)) {
+        await ingredientConsumption.consumeOrder(order);
+      } else {
+        await ingredientConsumption.assertNotReverted(order);
+      }
+    } catch (error) {
+      if (
+        error instanceof ingredientConsumption.ConsumptionError &&
+        error.code === "CONFIG"
+      ) {
+        consumptionWarning = error.message;
+      } else {
+        return replyConsumptionError(res, error);
+      }
+    }
+
     order.status = req.body.status;
 
     if (req.body.status === "cancelled") {
@@ -776,15 +861,9 @@ router.put("/:id/status", verifyToken, async (req, res) => {
 
     const io = req.app.get("io");
 
-    if (order.status === "cancelled") {
-      io.emit("order_cancelled", order);
-    } else {
-      io.emit("order_updated", order);
-    }
-
     if (!isPosOrder(order)) {
       io.to(`user_${order.user.toString()}`).emit("order_status_updated", {
-        orderId: order._id,
+        orderId: order._id.toString(),
         status: order.status,
         paymentStatus: order.paymentStatus,
       });
@@ -793,6 +872,7 @@ router.put("/:id/status", verifyToken, async (req, res) => {
     res.json({
       success: true,
       data: order,
+      warning: consumptionWarning,
     });
   } catch (error) {
     res.status(500).json({
@@ -855,6 +935,13 @@ router.post("/pos", verifyToken, async (req, res) => {
       }
     }
 
+    // Kiểm tra nguyên liệu theo định mức; nhân viên được thấy rõ nguyên liệu thiếu (409)
+    try {
+      await ingredientConsumption.precheckAvailability(items);
+    } catch (error) {
+      return replyConsumptionError(res, error);
+    }
+
     const totalPrice = items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
@@ -914,6 +1001,35 @@ router.post("/pos", verifyToken, async (req, res) => {
 
     if (paymentMethod === "cod") {
       await finalizeOrder(order);
+
+      try {
+        await ingredientConsumption.consumeOrder(order);
+      } catch (error) {
+        if (
+          error instanceof ingredientConsumption.ConsumptionError &&
+          error.code === "INSUFFICIENT"
+        ) {
+          // Hết nguyên liệu: hủy đơn (không xóa), trả lại tồn thành phẩm, báo 409
+          order.status = "cancelled";
+          order.cancelReason = "Không đủ nguyên liệu";
+          order.cancelledAt = new Date();
+          await restoreOrderStock(order);
+          await order.save();
+
+          return replyConsumptionError(res, error);
+        }
+
+        if (
+          error instanceof ingredientConsumption.ConsumptionError &&
+          error.code === "CONFIG"
+        ) {
+          // Lỗi cấu hình định mức: chỉ cảnh báo, vẫn cho bán
+          console.warn("POS CONSUME CONFIG WARNING:", error.message);
+        } else {
+          throw error;
+        }
+      }
+
       await order.save();
     }
 

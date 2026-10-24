@@ -24,6 +24,7 @@ import {
 
 import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
+import { syncSocketAuth } from "../services/socket";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -265,6 +266,8 @@ export default function Profile() {
             onClick={() => {
               localStorage.removeItem("token");
               localStorage.removeItem("user");
+              syncSocketAuth();
+              window.dispatchEvent(new Event("auth-changed"));
               toast.success("Đăng xuất thành công");
               navigate("/");
             }}

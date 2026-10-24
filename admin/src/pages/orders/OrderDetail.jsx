@@ -1,4 +1,4 @@
-import { useEffect,useState,} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Link,useParams,} from "react-router-dom";
 
@@ -7,6 +7,7 @@ import api from "../../services/api";
 import "../../style/orders.css";
 
 import socket from "../../services/socket";
+import OrderConsumptionPanel from "../inventory/OrderConsumptionPanel";
 import { toast } from "react-toastify";    
 
 const STATUS = {
@@ -79,8 +80,7 @@ export default function OrderDetail() {
   // FETCH DETAIL
   // =========================
 
-  const fetchOrder =
-    async () => {
+  const fetchOrder = useCallback(async () => {
 
       try {
 
@@ -114,31 +114,27 @@ export default function OrderDetail() {
 
       }
 
-    };
+  }, [id]);
 
     useEffect(() => {
-    fetchOrder();
+      fetchOrder();
 
-    // thêm: lắng nghe cập nhật real time cho đơn này
-    socket.on("order_updated", (updatedOrder) => {
-      if (updatedOrder._id === id) {
-        setOrder(updatedOrder);
-        toast.info("Thông tin đơn hàng vừa được cập nhật");
-      }
-    });
+      const handleOrdersChanged = ({ type } = {}) => {
+        fetchOrder();
+        if (type === "cancelled") {
+          toast.warning("Có đơn hàng vừa bị hủy");
+        }
+      };
+      const handleReconnect = () => fetchOrder();
 
-    socket.on("order_cancelled", (cancelledOrder) => {
-      if (cancelledOrder._id === id) {
-        setOrder(cancelledOrder);
-        toast.warning("Đơn hàng này đã bị hủy");
-      }
-    });
+      socket.on("orders:changed", handleOrdersChanged);
+      window.addEventListener("realtime:resync", handleReconnect);
 
-    return () => {
-      socket.off("order_updated");
-      socket.off("order_cancelled");
-    };
-  }, [id]);
+      return () => {
+        socket.off("orders:changed", handleOrdersChanged);
+        window.removeEventListener("realtime:resync", handleReconnect);
+      };
+    }, [fetchOrder, id]);
 
   // =========================
   // UPDATE STATUS
@@ -147,16 +143,19 @@ export default function OrderDetail() {
   const updateStatus = async (status) => {
     try {
       const token = localStorage.getItem("token");
-      await api.put(
+      const res = await api.put(
         `/orders/${id}/status`,
         { status },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setOrder((prev) => ({ ...prev, status }));
       toast.success("Cập nhật trạng thái thành công"); 
+      // cảnh báo định mức (vd món chưa có định mức nguyên liệu)
+      if (res.data.warning) toast.warning(res.data.warning);
     } catch (error) {
       console.log(error);
-      toast.error("Cập nhật thất bại"); 
+      // hiện đúng lý do từ server (vd: không đủ nguyên liệu)
+      toast.error(error.response?.data?.message || "Cập nhật thất bại");
     }
   };
 
@@ -554,6 +553,8 @@ export default function OrderDetail() {
             </div>
 
           </div>
+
+          <OrderConsumptionPanel orderId={id} orderStatus={order.status} />
 
         </div>
 

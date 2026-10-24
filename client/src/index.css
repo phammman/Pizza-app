@@ -144,7 +144,7 @@ img{
   justify-content: space-between;
   gap: 18px;
   max-width: 1440px;
-  height:75px;
+  height:65px;
   margin: 0 auto;
   /* background: #f5f5f5; */
   background:white;
@@ -450,7 +450,8 @@ img{
   flex-wrap: nowrap;
   white-space: nowrap;
   overflow: hidden;
-  height:55px;
+  /* height: 55px; */
+  height: 50px;
 }
 
 .menu-item {
@@ -5716,5 +5717,191 @@ textarea{
   .mo-cancel-actions button {
     flex: 1;
     min-width: 0;
+  }
+}
+
+/* Responsive refinements shared by customer pages */
+html,
+body,
+#root {
+  min-width: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+@media (max-width: 1024px) {
+  .header {
+    gap: 12px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .brand-link {
+    min-width: 0;
+  }
+
+  .brand-text strong {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+  }
+
+  .menu {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .menu::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    height: auto;
+    margin: 0;
+    padding: 10px 14px;
+  }
+
+  .brand-link {
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .brand-text strong {
+    font-size: clamp(1.15rem, 5vw, 1.5rem);
+  }
+
+  .brand-text span {
+    font-size: 0.58rem;
+  }
+
+  .search-wrapper {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+  }
+
+  .header-tools {
+    justify-self: end;
+    gap: 8px;
+  }
+
+  .delivery-btn {
+    padding: 4px 8px;
+    border: 0;
+  }
+
+  .delivery-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .menu {
+    justify-content: flex-start;
+    gap: 8px;
+    height: auto;
+    min-height: 48px;
+    padding: 4px 12px;
+  }
+
+  .menu-item {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  .menu .cart-wrapper {
+    min-height: 42px;
+    padding: 8px 12px;
+  }
+
+  .product-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .slider {
+    width: calc(100% - 24px);
+    height: clamp(150px, 42vw, 280px);
+    margin: 12px auto;
+    border-radius: 14px;
+  }
+
+  .navbar {
+    height: auto;
+    margin-top: 0;
+  }
+
+  .navbar img {
+    display: block;
+    height: auto;
+    max-height: 280px;
+    object-fit: cover;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .brand-text strong {
+    letter-spacing: 0.03em;
+  }
+
+  .delivery-text {
+    display: none;
+  }
+
+  .input button {
+    min-width: 76px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .product-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .menu-item {
+    gap: 6px;
+    padding-right: 10px;
+    padding-left: 10px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .product-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

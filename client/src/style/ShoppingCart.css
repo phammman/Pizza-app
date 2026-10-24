@@ -677,3 +677,38 @@
   }
 }
 
+@media (max-width: 420px) {
+  .shopping-cart-page {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .cart-main-card {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .cart-item-card {
+    grid-template-columns: auto 52px minmax(0, 1fr) auto;
+    column-gap: 8px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .cart-item-img-wrapper {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cart-item-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+
+  .cart-qty-control button,
+  .cart-item-del-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

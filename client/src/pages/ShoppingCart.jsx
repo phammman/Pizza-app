@@ -16,6 +16,7 @@ import {
 import api from "../services/api";
 import { getProductPriceInfo } from "../untils/promotion";
 import "../style/ShoppingCart.css";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function ShoppingCart() {
 
@@ -93,6 +94,11 @@ export default function ShoppingCart() {
       console.error(error);
     }
   };
+
+  useRealtimeRefresh(fetchCart, [
+    "cart:changed",
+    "catalog:changed",
+  ]);
 
   useEffect(() => {
 

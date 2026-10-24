@@ -6,7 +6,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed:inventory": "node src/scripts/seedIngredients.js"
+    "seed:inventory": "node src/scripts/seedIngredients.js",
+    "seed:recipes": "node src/scripts/seedRecipes.js"
   },
   "keywords": [],
   "author": "",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -6,6 +6,7 @@ import api from "../services/api";
 import "../style/promotion.css";
 import { isPromotionActive, applyPromotion } from "../untils/promotion";
 import { FaEdit, FaEye, FaPlus, FaSearch, FaTag, FaTrash } from "react-icons/fa";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 
 export default function Promotions() {
   const [promoData, setPromoData] = useState([]);
@@ -27,9 +28,7 @@ export default function Promotions() {
     }
   };
 
-  useEffect(() => {
-    fetchPromotions();
-  }, []);
+  useRealtimeRefresh(fetchPromotions, ["catalog:changed"], true);
 
   const handleDeletePromo = async (productId) => {
     if (!window.confirm("Bạn chắc chắn muốn xóa khuyến mãi này?")) return;

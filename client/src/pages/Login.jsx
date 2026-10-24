@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 import { toast } from "react-toastify";
-import { joinUserRoom } from "../services/socket";
+import { syncSocketAuth } from "../services/socket";
 
 
 export default function Login() {
@@ -38,7 +38,7 @@ export default function Login() {
         JSON.stringify(res.data.user)
       );
 
-      joinUserRoom();
+      syncSocketAuth();
 
       window.dispatchEvent(
         new Event("auth-changed")

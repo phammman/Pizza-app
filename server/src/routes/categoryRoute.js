@@ -1,10 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const Category = require("../models/categoryModel");
+const { verifyToken, requireRole } = require("../middlewares/authMiddleware");
+
+const canManageCategories = [
+  verifyToken,
+  requireRole("admin", "manager"),
+];
 
 
 // ================== CREATE ==================
-router.post("/", async (req, res) => {
+router.post("/", ...canManageCategories, async (req, res) => {
   try {
     const { name, slug } = req.body;
 
@@ -61,7 +67,7 @@ router.get("/:id", async (req, res) => {
 
 
 // ================== UPDATE ==================
-router.put("/:id", async (req, res) => {
+router.put("/:id", ...canManageCategories, async (req, res) => {
   try {
     const updated = await Category.findByIdAndUpdate(
       req.params.id,
@@ -83,7 +89,7 @@ router.put("/:id", async (req, res) => {
 
 
 // ================== DELETE ==================
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", ...canManageCategories, async (req, res) => {
   try {
     await Category.findByIdAndDelete(req.params.id);
 

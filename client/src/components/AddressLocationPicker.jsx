@@ -9,11 +9,13 @@ import api from "../services/api";
 import "leaflet/dist/leaflet.css";
 import "./AddressLocationPicker.css";
 
-const DEFAULT_CENTER = [10.7769, 106.7009];
+const HANOI_CENTER = [21.0285, 105.8542];
 const hasCoordinates = (value) =>
   value?.latitude !== null && value?.latitude !== undefined &&
   value?.longitude !== null && value?.longitude !== undefined &&
-  Number.isFinite(Number(value.latitude)) && Number.isFinite(Number(value.longitude));
+  value.latitude !== "" && value.longitude !== "" &&
+  Number.isFinite(Number(value.latitude)) && Number(value.latitude) >= -90 && Number(value.latitude) <= 90 &&
+  Number.isFinite(Number(value.longitude)) && Number(value.longitude) >= -180 && Number(value.longitude) <= 180;
 
 const markerIcon = new L.Icon({
   iconUrl: markerIconUrl,
@@ -47,13 +49,46 @@ function MapClickHandler({ onPick }) {
 export default function AddressLocationPicker({ value, onChange }) {
   const initialPosition = hasCoordinates(value)
     ? [Number(value.latitude), Number(value.longitude)]
-    : DEFAULT_CENTER;
+    : HANOI_CENTER;
   const [position, setPosition] = useState(initialPosition);
   const [searchText, setSearchText] = useState(value?.address || "");
   const [suggestions, setSuggestions] = useState([]);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [searchError, setSearchError] = useState("");
+
+  useEffect(() => {
+    if (hasCoordinates(value)) return undefined;
+
+    let cancelled = false;
+    api.get("/delivery/settings")
+      .then((response) => {
+        if (cancelled) return;
+
+        const settings = response.data?.data;
+        const storeLocation = {
+          latitude: settings?.latitude,
+          longitude: settings?.longitude,
+        };
+
+        if (response.data?.configured && hasCoordinates(storeLocation)) {
+          setPosition([Number(storeLocation.latitude), Number(storeLocation.longitude)]);
+        } else {
+          setPosition(HANOI_CENTER);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Không thể tải vị trí cửa hàng:", error);
+          setPosition(HANOI_CENTER);
+          setSearchError("Không tải được vị trí cửa hàng; bản đồ đang mở tại Hà Nội.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (value?.address !== undefined && value.address !== searchText) setSearchText(value.address);

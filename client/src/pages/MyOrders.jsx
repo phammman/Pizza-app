@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import api from "../services/api";
-import socket from "../services/socket";
+import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
 import { getProductPriceInfo } from "../untils/promotion";
 
 import { toast } from "react-toastify";
@@ -723,6 +723,11 @@ export default function MyOrders() {
       }
 
     };
+
+  useRealtimeRefresh(fetchOrders, [
+    "order_status_updated",
+    "order_info_updated",
+  ]);
 
   useEffect(() => {
 

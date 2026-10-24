@@ -457,3 +457,44 @@
     font-size: 24px;
   }
 }
+
+@media (max-width: 560px) {
+  .pd-wrap {
+    padding: 14px 12px 28px;
+  }
+
+  .pd-breadcrumb {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .pd-main {
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .pd-name {
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  .pd-meta {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .pd-promotion-countdown {
+    position: static;
+    margin-top: 10px;
+  }
+
+  .pd-price {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .pd-size-btn {
+    min-height: 44px;
+  }
+}

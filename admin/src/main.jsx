@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { syncSocketAuth } from './services/socket.js'
 
 // Lấy token/user từ URL (do client ở port 5173 truyền sang) và lưu vào
 // localStorage TRƯỚC khi React mount. Làm việc này ở đây (thay vì trong
@@ -31,6 +32,8 @@ import App from './App.jsx'
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 })();
+
+syncSocketAuth();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
