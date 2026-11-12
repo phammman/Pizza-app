@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../services/api";
+import { showNotice } from "../services/notifications";
 
 export default function ProductModal({ product, onClose }) {
 
@@ -22,7 +23,10 @@ export default function ProductModal({ product, onClose }) {
             : product.stock < 1;
 
         if (isOutOfStock) {
-            alert("Sản phẩm đã hết hàng");
+            await showNotice("Sản phẩm hiện đang hết hàng.", {
+                type: "warning",
+                title: "Hết hàng",
+            });
             return;
         }
 
@@ -33,7 +37,10 @@ export default function ProductModal({ product, onClose }) {
             // chưa login
             if (!token) {
 
-                alert("Bạn cần đăng nhập");
+                await showNotice("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.", {
+                    type: "info",
+                    title: "Cần đăng nhập",
+                });
 
                 return;
 
@@ -54,7 +61,9 @@ export default function ProductModal({ product, onClose }) {
 
             window.dispatchEvent(new Event("cart-changed"));
 
-            alert("Đã thêm vào giỏ hàng");
+            await showNotice("Sản phẩm đã được thêm vào giỏ hàng.", {
+                type: "success",
+            });
 
             onClose();
 
@@ -62,9 +71,10 @@ export default function ProductModal({ product, onClose }) {
 
             console.error(error);
 
-            alert(
+            await showNotice(
                 error.response?.data?.message ||
-                "Lỗi thêm giỏ hàng"
+                "Lỗi thêm giỏ hàng",
+                { type: "error" }
             );
 
         }

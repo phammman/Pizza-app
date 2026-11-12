@@ -162,8 +162,8 @@ img{
 }
 
 .logo-icon {
-  width: 62px;
-  height: 62px;
+  width: 180px;
+  /* height: 100px; */
   object-fit: contain;
 }
 

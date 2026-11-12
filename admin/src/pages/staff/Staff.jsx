@@ -4,13 +4,12 @@ import "../../style/staff.css";
 
 import api from "../../services/api";
 
-import Swal from "sweetalert2";
-
 import { toast } from "react-toastify";
 
 import { Link } from "react-router-dom";
 
 import { getRole, ROLE_LABEL } from "../../untils/auth";
+import { confirmAction } from "../../services/notifications";
 import { FaEdit, FaPlus, FaSearch, FaTrash, FaUserCheck, FaUsers, FaUserTie } from "react-icons/fa";
 
 export default function Staff() {
@@ -80,29 +79,13 @@ export default function Staff() {
 
   const handleDelete = async (id) => {
 
-    const result = await Swal.fire({
-
+    const confirmed = await confirmAction({
       title: "Xóa nhân viên?",
-
-      text: "Nhân viên sẽ bị xóa vĩnh viễn!",
-
-      icon: "warning",
-
-      showCancelButton: true,
-
-      confirmButtonColor: "#e53935",
-
-      cancelButtonColor: "#6b7280",
-
-      confirmButtonText: "Xóa",
-
-      cancelButtonText: "Hủy",
-
-      reverseButtons: true,
-
+      message: "Nhân viên sẽ bị xóa vĩnh viễn!",
+      confirmText: "Xóa nhân viên",
     });
 
-    if (!result.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
 

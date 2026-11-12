@@ -38,6 +38,12 @@ export default function Orders() {
   const [statusFilter, setStatusFilter] =
     useState("all");
 
+  const [dateFrom, setDateFrom] =
+    useState("");
+
+  const [dateTo, setDateTo] =
+    useState("");
+
   const [sortField, setSortField] =
     useState("");
 
@@ -228,6 +234,27 @@ export default function Orders() {
 
       }
 
+      const startDate = dateFrom
+        ? new Date(`${dateFrom}T00:00:00`)
+        : null;
+      const endDateExclusive = dateTo
+        ? new Date(`${dateTo}T00:00:00`)
+        : null;
+      if (endDateExclusive) {
+        endDateExclusive.setDate(endDateExclusive.getDate() + 1);
+      }
+
+      if (startDate || endDateExclusive) {
+        data = data.filter((order) => {
+          const createdAt = new Date(order.createdAt);
+          return (
+            !Number.isNaN(createdAt.getTime()) &&
+            (!startDate || createdAt >= startDate) &&
+            (!endDateExclusive || createdAt < endDateExclusive)
+          );
+        });
+      }
+
       if (sortField) {
 
         data.sort((a, b) => {
@@ -310,6 +337,8 @@ export default function Orders() {
       orders,
       search,
       statusFilter,
+      dateFrom,
+      dateTo,
       sortField,
       sortOrder,
     ]);
@@ -531,7 +560,8 @@ export default function Orders() {
       <div className="table-toolbar">
 
         <div className="toolbar-left">
-
+          <label className="orders-toolbar-field">
+            <span>Trạng thái</span>
           <select
             value={
               statusFilter
@@ -568,11 +598,49 @@ export default function Orders() {
             </option>
 
           </select>
+          </label>
+        </div>
 
+        <div className="orders-date-filter" role="group" aria-label="Lọc theo thời gian">
+          <label>
+            <span>Từ ngày</span>
+            <input
+              type="date"
+              value={dateFrom}
+              max={dateTo || undefined}
+              onChange={(event) => setDateFrom(event.target.value)}
+              aria-label="Ngày bắt đầu"
+            />
+          </label>
+          <label>
+            <span>
+              Đến ngày
+              {(dateFrom || dateTo) && (
+                <button
+                  type="button"
+                  className="orders-date-reset"
+                  onClick={() => {
+                    setDateFrom("");
+                    setDateTo("");
+                  }}
+                >
+                  Xóa
+                </button>
+              )}
+            </span>
+            <input
+              type="date"
+              value={dateTo}
+              min={dateFrom || undefined}
+              onChange={(event) => setDateTo(event.target.value)}
+              aria-label="Ngày kết thúc"
+            />
+          </label>
         </div>
 
         <div className="toolbar-right">
-
+          <label className="orders-toolbar-field">
+            <span>Tìm kiếm đơn hàng</span>
           <input
             type="text"
             placeholder="Tìm theo mã đơn, tên, SĐT..."
@@ -583,7 +651,7 @@ export default function Orders() {
               )
             }
           />
-
+          </label>
         </div>
 
       </div>

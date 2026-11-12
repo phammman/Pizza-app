@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+actor "Dịch vụ email SMTP (Gmail)" as SMTP
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC04 — Xác minh OTP email" {
+    usecase "UC04.1 — Yêu cầu gửi OTP" as X1
+    usecase "UC04.2 — Nhập và xác minh OTP" as X2
+  }
+}
+KH -- X1
+NV -- X1
+QL -- X1
+AD -- X1
+SMTP -- X1
+KH -- X2
+NV -- X2
+QL -- X2
+AD -- X2
+@enduml

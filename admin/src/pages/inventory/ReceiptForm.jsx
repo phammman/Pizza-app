@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import { FaArrowLeft, FaPlus, FaTrash } from "react-icons/fa";
 
 import api from "../../services/api";
@@ -9,6 +8,7 @@ import { getCurrentUser, canOperateInventory } from "../../untils/auth";
 import {
   errMsg, fmtMoney, fmtQty, newRequestId, toInputDate, todayInput,
 } from "./inventoryUtils";
+import { confirmAction } from "../../services/notifications";
 
 import "../../style/inventory.css";
 
@@ -210,18 +210,14 @@ export default function ReceiptForm() {
     if (!validate()) return;
 
     if (confirm) {
-      const r = await Swal.fire({
+      const confirmed = await confirmAction({
         title: "Lưu và nhập kho ngay?",
-        html: `Tồn kho của <b>${lines.length} dòng nguyên liệu</b> (tổng ${fmtMoney(total)}) sẽ được cộng ngay.<br/>Phiếu đã nhập kho <b>không thể sửa hoặc hủy</b>.`,
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonColor: "#16a34a",
-        cancelButtonColor: "#6b7280",
-        confirmButtonText: "Lưu & nhập kho",
-        cancelButtonText: "Quay lại",
-        reverseButtons: true,
+        message: `Tồn kho của ${lines.length} dòng nguyên liệu (tổng ${fmtMoney(total)}) sẽ được cộng ngay. Phiếu đã nhập kho không thể sửa hoặc hủy.`,
+        confirmText: "Lưu & nhập kho",
+        cancelText: "Quay lại",
+        type: "question",
       });
-      if (!r.isConfirmed) return;
+      if (!confirmed) return;
     }
 
     const payload = {

@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC27 — Theo dõi và xử lý tiêu thụ nguyên liệu theo đơn" {
+    usecase "UC27.1 — Xem danh sách/tổng quan tiêu thụ" as X1
+    usecase "UC27.2 — Xem chi tiết tiêu thụ theo đơn" as X2
+    usecase "UC27.3 — Thử lại tiêu thụ nguyên liệu" as X3
+  }
+}
+NV -- X1
+QL -- X1
+AD -- X1
+NV -- X2
+QL -- X2
+AD -- X2
+NV -- X3
+QL -- X3
+AD -- X3
+
+note right of X3
+  Retry chỉ khả dụng khi nghiệp vụ cần.
+end note
+@enduml

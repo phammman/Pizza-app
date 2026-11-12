@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC19 — Ghi nhận giao dịch kho" {
+    usecase "UC19.1 — Ghi nhận nhập kho trực tiếp" as X1
+    usecase "UC19.2 — Ghi nhận xuất kho" as X2
+    usecase "UC19.3 — Điều chỉnh tồn kho" as X3
+  }
+}
+NV -- X1
+QL -- X1
+AD -- X1
+NV -- X2
+QL -- X2
+AD -- X2
+QL -- X3
+AD -- X3
+
+note right of X3
+  Chỉ Quản lý/Admin được điều chỉnh tồn.
+end note
+@enduml

@@ -119,6 +119,7 @@ function CancelModal({
   order,
   onConfirm,
   onClose,
+  isSubmitting,
 }) {
 
   const [selectedReason, setSelectedReason] =
@@ -155,6 +156,7 @@ function CancelModal({
             type="button"
             aria-label="Đóng cửa sổ hủy đơn"
             onClick={onClose}
+            disabled={isSubmitting}
           >
             <FaTimes aria-hidden="true" />
           </button>
@@ -204,24 +206,17 @@ function CancelModal({
           )}
 
           <footer className="mo-cancel-actions">
-            <button className="mo-cancel-back" type="button" onClick={onClose}>
+            <button className="mo-cancel-back" type="button" onClick={onClose} disabled={isSubmitting}>
               Quay lại
             </button>
-            <button className="mo-cancel-submit" type="submit" disabled={!reason}>
+            <button className="mo-cancel-submit" type="submit" disabled={!reason || isSubmitting}>
               <FaTrash aria-hidden="true" />
-              Xác nhận hủy
+              {isSubmitting ? "Đang hủy..." : "Xác nhận hủy"}
             </button>
           </footer>
         </form>
       </section>
 
-      {addressDialogOpen && (
-        <DeliveryAddressForm
-          saving={savingAddress}
-          onCancel={() => setAddressDialogOpen(false)}
-          onSave={saveAddress}
-        />
-      )}
     </div>
   );
 
@@ -430,6 +425,13 @@ function EditModal({
           </footer>
         </form>
       </section>
+      {addressDialogOpen && (
+        <DeliveryAddressForm
+          saving={savingAddress}
+          onCancel={() => setAddressDialogOpen(false)}
+          onSave={saveAddress}
+        />
+      )}
     </div>
 
   );
@@ -643,6 +645,9 @@ export default function MyOrders() {
   const [cancelTarget, setCancelTarget] =
     useState(null);
 
+  const [cancelSubmitting, setCancelSubmitting] =
+    useState(false);
+
   const [editTarget, setEditTarget] =
     useState(null);
 
@@ -831,6 +836,8 @@ export default function MyOrders() {
   // =========================
   const handleCancel =
     async (reason) => {
+      if (!cancelTarget || cancelSubmitting) return;
+      setCancelSubmitting(true);
 
       try {
 
@@ -861,14 +868,16 @@ export default function MyOrders() {
 
         setCancelTarget(null);
 
-        fetchOrders();
+        await fetchOrders();
 
       } catch (err) {
 
         toast.error(
-          "Hủy thất bại"
+          err.response?.data?.message || "Hủy thất bại"
         );
 
+      } finally {
+        setCancelSubmitting(false);
       }
 
     };
@@ -1230,13 +1239,12 @@ export default function MyOrders() {
 
         <CancelModal
           order={cancelTarget}
+          isSubmitting={cancelSubmitting}
           onConfirm={
             handleCancel
           }
           onClose={() =>
-            setCancelTarget(
-              null
-            )
+            !cancelSubmitting && setCancelTarget(null)
           }
         />
 

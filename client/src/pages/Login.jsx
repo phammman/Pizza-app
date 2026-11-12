@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 import { toast } from "react-toastify";
 import { syncSocketAuth } from "../services/socket";
 
+const adminUrl = new URL(import.meta.env.VITE_ADMIN_URL || "http://localhost:5714");
 
 export default function Login() {
   const navigate = useNavigate();
@@ -11,6 +12,55 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agree, setAgree] = useState(false);
+  const [adminLaunchAvailable, setAdminLaunchAvailable] = useState(false);
+  const adminWindow = useRef(null);
+  const pendingAdminAuth = useRef(null);
+  const adminHandoffRequested = useRef(false);
+
+  const sendAdminHandoff = () => {
+    const popup = adminWindow.current;
+    if (
+      !popup ||
+      popup.closed ||
+      !pendingAdminAuth.current ||
+      !adminHandoffRequested.current
+    ) {
+      return;
+    }
+
+    popup.postMessage(
+      {
+        type: "admin-auth-handoff",
+        ...pendingAdminAuth.current,
+      },
+      adminUrl.origin,
+    );
+  };
+
+  useEffect(() => {
+    const handleAdminMessage = (event) => {
+      if (
+        event.origin !== adminUrl.origin ||
+        event.source !== adminWindow.current
+      ) {
+        return;
+      }
+
+      if (event.data?.type === "admin-auth-handoff-request") {
+        adminHandoffRequested.current = true;
+        sendAdminHandoff();
+      }
+
+      if (event.data?.type === "admin-auth-handoff-complete") {
+        pendingAdminAuth.current = null;
+        adminHandoffRequested.current = false;
+        setAdminLaunchAvailable(false);
+      }
+    };
+
+    window.addEventListener("message", handleAdminMessage);
+    return () => window.removeEventListener("message", handleAdminMessage);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,6 +70,11 @@ export default function Login() {
       return;
     }
 
+    const openedAdminWindow = window.open("about:blank", "_blank");
+    adminWindow.current = openedAdminWindow;
+    pendingAdminAuth.current = null;
+    adminHandoffRequested.current = false;
+
     try {
       const res = await api.post("/auth/login", {
         email,
@@ -27,6 +82,8 @@ export default function Login() {
       });
 
       if (!res.data.token) {
+        openedAdminWindow?.close();
+        adminWindow.current = null;
         toast.error("Backend chưa trả token");
         return;
       }
@@ -55,9 +112,20 @@ export default function Login() {
           res.data.user?.role
         )
       ) {
-        window.location.href =
-          `http://localhost:5714?token=${encodeURIComponent(res.data.token)}&user=${encodeURIComponent(JSON.stringify(res.data.user))}`;
+        pendingAdminAuth.current = {
+          token: res.data.token,
+          user: res.data.user,
+        };
+        if (openedAdminWindow) {
+          openedAdminWindow.location.replace(adminUrl.href);
+          sendAdminHandoff();
+        } else {
+          setAdminLaunchAvailable(true);
+          toast.info("Cho phép cửa sổ bật lên rồi chọn “Mở trang quản trị”.");
+        }
       } else {
+        openedAdminWindow?.close();
+        adminWindow.current = null;
         setTimeout(() => {
           navigate("/");
 
@@ -68,6 +136,10 @@ export default function Login() {
         }, 1500);
       }
     } catch (error) {
+      openedAdminWindow?.close();
+      adminWindow.current = null;
+      pendingAdminAuth.current = null;
+      adminHandoffRequested.current = false;
       toast.error(
         error.response?.data?.message ||
           "Đăng nhập thất bại"
@@ -154,6 +226,23 @@ export default function Login() {
             Đăng nhập
           </button>
         </form>
+        {adminLaunchAvailable && (
+          <button
+            className="login-btn"
+            type="button"
+            onClick={() => {
+              const popup = window.open("about:blank", "_blank");
+              adminWindow.current = popup;
+              adminHandoffRequested.current = false;
+              if (popup) {
+                setAdminLaunchAvailable(false);
+                popup.location.replace(adminUrl.href);
+              }
+            }}
+          >
+            Mở trang quản trị
+          </button>
+        )}
 
         <div className="login-register-text">
           Chưa có tài khoản?{" "}

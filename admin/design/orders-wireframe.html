@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wireframe quản lý đơn hàng | Admin Pizza</title>
+  <style>
+    :root {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #2d3748;
+      background: #f5f6fa;
+      --navy: #001331;
+      --topbar-start: #ff6a7a;
+      --topbar-end: #fca5a5;
+      --content-bg: #f5f7fb;
+      --border: #e2e8f0;
+      --muted-border: #edf2f7;
+      --placeholder: #eef1f5;
+      --text-muted: #647084;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-width: 1200px;
+      min-height: 100%;
+      margin: 0;
+      background: #f5f6fa;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow-x: auto;
+    }
+
+    .sidebar {
+      position: fixed;
+      z-index: 2;
+      top: 60px;
+      bottom: 0;
+      left: 0;
+      width: 270px;
+      padding: 20px;
+      overflow: hidden;
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      margin-bottom: 4px;
+      padding: 0 15px;
+      border-radius: 8px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .sidebar-item.active {
+      background: #334155;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 100%;
+      height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      background: linear-gradient(to right, var(--topbar-start), var(--topbar-end));
+    }
+
+    .topbar-brand {
+      display: flex;
+      width: 270px;
+      height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: linear-gradient(to right, var(--topbar-start), var(--topbar-end));
+    }
+
+    .topbar-brand-title {
+      width: 125px;
+      height: 20px;
+      border: 1px solid rgb(255 255 255 / 55%);
+      background: rgb(255 255 255 / 12%);
+    }
+
+    .topbar-menu-placeholder {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgb(255 255 255 / 55%);
+      background: rgb(255 255 255 / 12%);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex: 1;
+      height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+    }
+
+    .topbar-search-placeholder {
+      width: 190px;
+      height: 30px;
+      border: 1px solid rgb(255 255 255 / 30%);
+      background: rgb(255 255 255 / 10%);
+    }
+
+    .user-placeholder {
+      display: flex;
+      width: 150px;
+      height: 60px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 35px;
+      height: 35px;
+      border: 1px solid rgb(255 255 255 / 60%);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 18%);
+    }
+
+    .user-name {
+      width: 72px;
+      height: 16px;
+      border: 1px solid rgb(255 255 255 / 50%);
+      background: rgb(255 255 255 / 10%);
+    }
+
+    .content-viewport {
+      min-height: 100vh;
+      margin-top: 60px;
+      padding: 20px 20px 40px 290px;
+      background: var(--content-bg);
+    }
+
+    .orders-page {
+      width: 100%;
+      min-height: calc(100vh - 60px);
+      padding: 20px;
+      background: var(--content-bg);
+    }
+
+    .page-title {
+      display: flex;
+      width: fit-content;
+      min-width: 250px;
+      height: 34px;
+      align-items: center;
+      margin: 0 0 24px;
+      padding: 0 8px;
+      border: 1px solid #d5dbe5;
+      background: #e9edf4;
+      color: #111827;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      display: flex;
+      width: 220px;
+      height: 110px;
+      align-items: center;
+      gap: 18px;
+      padding: 10px;
+      border: 1px solid #e8ebf0;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .stat-mark {
+      flex: 0 0 56px;
+      width: 56px;
+      height: 56px;
+      border: 1px solid #dce1e8;
+      border-radius: 16px;
+      background: var(--placeholder);
+    }
+
+    .stat-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label {
+      height: 15px;
+      color: #6b7280;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      width: 55px;
+      height: 34px;
+      border: 1px solid #dbe1e9;
+      background: #e9edf3;
+    }
+
+    .stat-caption {
+      width: 100px;
+      height: 12px;
+      border: 1px solid #e8ebef;
+      background: #f6f7f9;
+    }
+
+    .table-toolbar {
+      display: grid;
+      grid-template-columns:
+        minmax(170px, 0.9fr)
+        minmax(130px, 0.7fr)
+        minmax(130px, 0.7fr)
+        minmax(220px, 1.25fr);
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .field-label {
+      height: 15px;
+      border: 1px solid #e1e5eb;
+      background: #eef1f5;
+    }
+
+    .field-box {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .orders-table-wrapper {
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--muted-border);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .orders-table thead {
+      background: #f8fafc;
+    }
+
+    .orders-table th {
+      height: 52px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--muted-border);
+      color: #4a5568;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .orders-table td {
+      height: 92px;
+      padding: 14px 10px;
+      border-top: 1px solid var(--muted-border);
+      color: #2d3748;
+      vertical-align: middle;
+    }
+
+    .orders-table th:first-child,
+    .orders-table td:first-child {
+      width: 36px;
+      text-align: center;
+    }
+
+    .orders-table th:nth-child(2) { width: 90px; }
+    .orders-table th:nth-child(3) { width: 105px; }
+    .orders-table th:nth-child(4) { width: 85px; }
+    .orders-table th:nth-child(5) { width: 115px; }
+    .orders-table th:nth-child(6) { width: 150px; }
+    .orders-table th:nth-child(7) { width: 100px; }
+    .orders-table th:nth-child(8) { width: 125px; }
+    .orders-table th:nth-child(9) { width: 105px; }
+
+    .checkbox-placeholder {
+      width: 15px;
+      height: 15px;
+      margin: 0 auto;
+      border: 1px solid #cbd3df;
+      border-radius: 3px;
+      background: #fff;
+    }
+
+    .cell-placeholder {
+      width: 80%;
+      height: 16px;
+      border: 1px solid #dfe4eb;
+      background: var(--placeholder);
+    }
+
+    .cell-placeholder.short {
+      width: 58%;
+    }
+
+    .cell-placeholder.tiny {
+      width: 42%;
+      height: 13px;
+      margin-top: 7px;
+      background: #f4f6f8;
+    }
+
+    .status-placeholder {
+      width: 104px;
+      height: 32px;
+      border: 1px solid #e5e8ed;
+      border-radius: 10px;
+      background: #f3f5f8;
+    }
+
+    .pagination-placeholder {
+      display: flex;
+      width: 170px;
+      height: 34px;
+      margin: 24px auto 0;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pagination-placeholder span {
+      width: 42px;
+      height: 30px;
+      border: 1px solid #dfe4eb;
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    @media (max-width: 1200px) {
+      .orders-table {
+        min-width: 1100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Điều hướng quản trị">
+    <div class="sidebar-item">Trang chủ</div>
+    <div class="sidebar-item">Khuyến mãi</div>
+    <div class="sidebar-item">Sản phẩm</div>
+    <div class="sidebar-item active">Đơn hàng</div>
+    <div class="sidebar-item">Kho nguyên liệu</div>
+    <div class="sidebar-item">Báo cáo</div>
+    <div class="sidebar-item">Nhân viên</div>
+    <div class="sidebar-item">Phân quyền</div>
+    <div class="sidebar-item">Tài khoản</div>
+    <div class="sidebar-item">POS</div>
+    <div class="sidebar-item">Vị trí &amp; giao hàng</div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-brand-title">Admin Pizza</div>
+      <div class="topbar-menu-placeholder" aria-label="Menu"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-search-placeholder" aria-label="Tìm kiếm"></div>
+      <div class="user-placeholder" aria-label="Tài khoản quản trị">
+        <div class="user-avatar"></div>
+        <div class="user-name"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-viewport">
+    <section class="orders-page" aria-label="Quản lý đơn hàng">
+      <h1 class="page-title">Quản lý đơn hàng</h1>
+
+      <section class="stats-grid" aria-label="Thống kê đơn hàng">
+        <article class="stat-card" aria-label="Tổng đơn">
+          <div class="stat-mark"></div>
+          <div class="stat-copy"><div class="stat-label">Tổng đơn</div><div class="stat-value"></div><div class="stat-caption"></div></div>
+        </article>
+        <article class="stat-card" aria-label="Chờ xác nhận">
+          <div class="stat-mark"></div>
+          <div class="stat-copy"><div class="stat-label">Chờ xác nhận</div><div class="stat-value"></div><div class="stat-caption"></div></div>
+        </article>
+        <article class="stat-card" aria-label="Đang giao">
+          <div class="stat-mark"></div>
+          <div class="stat-copy"><div class="stat-label">Đang giao</div><div class="stat-value"></div><div class="stat-caption"></div></div>
+        </article>
+        <article class="stat-card" aria-label="Hoàn thành">
+          <div class="stat-mark"></div>
+          <div class="stat-copy"><div class="stat-label">Hoàn thành</div><div class="stat-value"></div><div class="stat-caption"></div></div>
+        </article>
+      </section>
+
+      <section class="table-toolbar" aria-label="Bộ lọc đơn hàng">
+        <div class="toolbar-field"><div class="field-label">Trạng thái</div><div class="field-box"></div></div>
+        <div class="toolbar-field"><div class="field-label">Từ ngày</div><div class="field-box"></div></div>
+        <div class="toolbar-field"><div class="field-label">Đến ngày</div><div class="field-box"></div></div>
+        <div class="toolbar-field"><div class="field-label">Tìm kiếm đơn hàng</div><div class="field-box"></div></div>
+      </section>
+
+      <div class="orders-table-wrapper">
+        <table class="orders-table" aria-label="Bảng đơn hàng">
+          <thead>
+            <tr>
+              <th><div class="checkbox-placeholder"></div></th>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>SĐT</th>
+              <th>Địa chỉ</th>
+              <th>Sản phẩm</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Ngày đặt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="checkbox-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder"></div><div class="cell-placeholder tiny"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="status-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div><div class="cell-placeholder tiny"></div></td>
+            </tr>
+            <tr>
+              <td><div class="checkbox-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder"></div><div class="cell-placeholder tiny"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="status-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div><div class="cell-placeholder tiny"></div></td>
+            </tr>
+            <tr>
+              <td><div class="checkbox-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder"></div><div class="cell-placeholder tiny"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="status-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div><div class="cell-placeholder tiny"></div></td>
+            </tr>
+            <tr>
+              <td><div class="checkbox-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder"></div><div class="cell-placeholder tiny"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="status-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div><div class="cell-placeholder tiny"></div></td>
+            </tr>
+            <tr>
+              <td><div class="checkbox-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="cell-placeholder"></div></td>
+              <td><div class="cell-placeholder"></div><div class="cell-placeholder tiny"></div></td>
+              <td><div class="cell-placeholder short"></div></td>
+              <td><div class="status-placeholder"></div></td>
+              <td><div class="cell-placeholder short"></div><div class="cell-placeholder tiny"></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-placeholder" aria-label="Phân trang"><span></span><span></span><span></span></div>
+    </section>
+  </main>
+</body>
+</html>

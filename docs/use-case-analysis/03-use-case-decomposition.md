@@ -1,0 +1,117 @@
+# Cây phân rã Use Case
+
+Cây thể hiện phân rã phân tích; không tự động tạo quan hệ `include`/`extend`.
+
+- **UC01 — Tạo tài khoản khách hàng**
+  - UC01.1 — Yêu cầu OTP đăng ký: Yêu cầu mã gửi tới email chưa đăng ký. (Không cần phân rã sâu hơn).
+  - UC01.2 — Hoàn tất đăng ký: Tạo tài khoản khách hàng sau xác minh. (Không tách hash/lưu dữ liệu thành use case.).
+  - UC01.3 — Xác minh OTP đăng ký: Xác nhận mã OTP còn hạn và trùng mã đã gửi. (Không cần phân rã sâu hơn).
+- **UC02 — Đăng nhập và đăng xuất**
+  - UC02.1 — Đăng nhập: Xác thực email/mật khẩu và mở phiên. (Không cần phân rã sâu hơn).
+  - UC02.2 — Đăng xuất: Thu hồi phiên hiện tại. (Không cần phân rã sâu hơn).
+- **UC03 — Khôi phục mật khẩu**
+  - UC03.1 — Yêu cầu OTP khôi phục: Gửi mã tới email tài khoản. (Không cần phân rã sâu hơn).
+  - UC03.2 — Đặt mật khẩu mới: Đổi mật khẩu sau OTP hợp lệ. (Không cần phân rã sâu hơn).
+  - UC03.3 — Xác minh OTP khôi phục: Kiểm tra mã OTP và số lần thử. (Không cần phân rã sâu hơn).
+- **UC04 — Xác minh OTP email**
+  - UC04.1 — Yêu cầu gửi OTP: Yêu cầu mã cho đăng ký/khôi phục. (Không cần phân rã sâu hơn).
+  - UC04.2 — Nhập và xác minh OTP: Kiểm tra mã do người dùng cung cấp. (Không cần phân rã sâu hơn).
+- **UC05 — Xem hồ sơ và đổi mật khẩu cá nhân**
+  - UC05.1 — Xem hồ sơ cá nhân: Xem thông tin tài khoản hiện có. (Không cần phân rã sâu hơn).
+  - UC05.2 — Đổi mật khẩu cá nhân: Đổi mật khẩu sau xác nhận mật khẩu hiện tại. (Không cần phân rã sâu hơn).
+  - Ghi chú: backend có `PUT /auth/update-profile`, nhưng chưa thấy giao diện frontend gọi endpoint này; không coi là Use Case UI đã xác nhận.
+- **UC06 — Quản lý địa chỉ giao hàng đã lưu**
+  - UC06.1 — Xem địa chỉ đã lưu: Xem địa chỉ thuộc tài khoản. (Không cần phân rã sâu hơn).
+  - UC06.2 — Thêm địa chỉ giao hàng: Lưu người nhận, địa chỉ và tọa độ. (Không cần phân rã sâu hơn).
+  - UC06.3 — Sửa hoặc đặt mặc định địa chỉ: Cập nhật thông tin hoặc địa chỉ mặc định. (Không cần phân rã sâu hơn).
+  - UC06.4 — Xóa địa chỉ: Xóa địa chỉ đã lưu. (Không cần phân rã sâu hơn).
+- **UC07 — Tra cứu thực đơn và khuyến mãi**
+  - UC07.1 — Xem sản phẩm theo danh mục: Duyệt sản phẩm theo nhóm. (Không cần phân rã sâu hơn).
+  - UC07.2 — Tìm kiếm sản phẩm: Tìm theo từ khóa/bộ lọc. (Không cần phân rã sâu hơn).
+  - UC07.3 — Xem chi tiết sản phẩm và khuyến mãi: Xem thông tin, size, giá và khuyến mãi. (Không cần phân rã sâu hơn).
+- **UC08 — Quản lý giỏ hàng**
+  - UC08.1 — Xem giỏ hàng: Xem mặt hàng và số lượng. (Không cần phân rã sâu hơn).
+  - UC08.2 — Thêm sản phẩm vào giỏ: Thêm sản phẩm/size vào giỏ. (Không cần phân rã sâu hơn).
+  - UC08.3 — Cập nhật mặt hàng trong giỏ: Thay đổi số lượng/lựa chọn. (Không cần phân rã sâu hơn).
+  - UC08.4 — Xóa mặt hàng khỏi giỏ: Xóa một mặt hàng. (Không cần phân rã sâu hơn).
+- **UC09 — Tính phí giao hàng**
+  - UC09.1 — Tra cứu hoặc chuẩn hóa địa chỉ giao hàng: Lấy địa chỉ chuẩn từ tọa độ/truy vấn. (Không cần phân rã sâu hơn).
+  - UC09.2 — Tính báo giá giao hàng: Tính khoảng cách và phí theo cấu hình. (Không cần phân rã sâu hơn).
+- **UC10 — Đặt hàng trực tuyến**
+  - UC10.1 — Gửi yêu cầu đặt hàng trực tuyến: Gửi mặt hàng, địa chỉ, ghi chú, phương thức. (Không cần phân rã sâu hơn).
+  - UC10.2 — Tính phí giao hàng trong checkout: Tính phí trước khi chốt tổng tiền. (Không cần phân rã sâu hơn).
+  - UC10.3 — Tạo đơn trực tuyến: Kiểm tra dữ liệu/tồn và lưu đơn. (Không cần phân rã sâu hơn).
+  - UC10.4 — Thanh toán MoMo cho đơn trực tuyến: Nhánh thanh toán khi chọn MoMo. (Không cần phân rã sâu hơn).
+- **UC11 — Thanh toán qua MoMo**
+  - UC11.1 — Khởi tạo giao dịch MoMo: Tạo yêu cầu thanh toán đơn online/POS. (Không cần phân rã sâu hơn).
+  - UC11.2 — Xác nhận kết quả thanh toán MoMo: Nhận callback/IPN, xác minh và cập nhật trạng thái. (Không tách kỹ thuật ký HMAC thành UC.).
+- **UC12 — Theo dõi đơn hàng của tôi**
+  - UC12.1 — Xem danh sách đơn hàng của tôi: Xem lịch sử đơn của user. (Không cần phân rã sâu hơn).
+  - UC12.2 — Xem chi tiết và trạng thái đơn: Tra cứu đơn thuộc user. (Không cần phân rã sâu hơn).
+  - UC12.3 — Nhận cập nhật đơn hàng theo thời gian thực: Nhận thông báo khi trạng thái/thông tin đơn đổi. (Không cần phân rã sâu hơn).
+- **UC13 — Hủy đơn hàng của tôi**
+  - UC13.1 — Gửi yêu cầu hủy đơn: Hủy đơn thuộc tài khoản. (Không cần phân rã sâu hơn).
+  - UC13.2 — Nhập lý do hủy: Chọn/nhập lý do trong form. (Không cần phân rã sâu hơn).
+- **UC14 — Xử lý đơn hàng cửa hàng**
+  - UC14.1 — Xem danh sách đơn cửa hàng: Xem đơn của cửa hàng. (Không cần phân rã sâu hơn).
+  - UC14.2 — Xem chi tiết đơn hàng: Xem khách, sản phẩm, trạng thái. (Không cần phân rã sâu hơn).
+  - UC14.3 — Cập nhật trạng thái đơn: Chuyển đơn qua trạng thái hợp lệ. (Không cần phân rã sâu hơn).
+  - UC14.4 — Nhận cập nhật đơn thời gian thực: Cập nhật danh sách khi đơn đổi. (Không cần phân rã sâu hơn).
+- **UC15 — Tạo đơn bán tại POS**
+  - UC15.1 — Chọn mặt hàng và lập đơn POS: Chuẩn bị sản phẩm, lượng, khách. (Không cần phân rã sâu hơn).
+  - UC15.2 — Chọn phương thức thanh toán POS: Chọn COD/MoMo. (Không cần phân rã sâu hơn).
+  - UC15.3 — Thanh toán MoMo tại POS: Khởi tạo MoMo nếu được chọn. (Không cần phân rã sâu hơn).
+- **UC16 — Tra cứu đơn POS và xem tổng hợp sổ quỹ**
+  - UC16.1 — Tra cứu đơn POS: Tìm đơn POS theo dữ liệu khách/mã/ngày. (Không cần phân rã sâu hơn).
+  - UC16.2 — Xem tổng hợp sổ quỹ POS: Xem tổng doanh thu được dựng từ danh sách đơn. (Không cần phân rã sâu hơn).
+- **UC17 — Xem dashboard và báo cáo bán hàng**
+  - UC17.1 — Xem dashboard cửa hàng: Xem tổng số sản phẩm/đơn/người dùng/doanh thu. (Không cần phân rã sâu hơn).
+  - UC17.2 — Xem báo cáo bán hàng: Xem báo cáo/biểu đồ bán hàng. (Không cần phân rã sâu hơn).
+- **UC18 — Xem tồn kho và lịch sử giao dịch**
+  - UC18.1 — Xem tổng quan kho: Xem thống kê tồn, cảnh báo, giá trị. (Không cần phân rã sâu hơn).
+  - UC18.2 — Tra cứu nguyên liệu: Tìm/lọc và mở chi tiết nguyên liệu. (Không cần phân rã sâu hơn).
+  - UC18.3 — Xem lịch sử giao dịch kho: Tra cứu biến động tồn. (Không cần phân rã sâu hơn).
+- **UC19 — Ghi nhận giao dịch kho**
+  - UC19.1 — Ghi nhận nhập kho trực tiếp: Cộng tồn bằng giao dịch nhập. (Không cần phân rã sâu hơn).
+  - UC19.2 — Ghi nhận xuất kho: Trừ tồn theo lượng xuất. (Không cần phân rã sâu hơn).
+  - UC19.3 — Điều chỉnh tồn kho: Đặt lại lượng tồn sau kiểm kê. (Không cần phân rã sâu hơn).
+- **UC20 — Quản lý phiếu nhập kho**
+  - UC20.1 — Lập phiếu nhập kho: Tạo phiếu nháp gồm nhà cung cấp/mặt hàng. (Không cần phân rã sâu hơn).
+  - UC20.2 — Sửa phiếu nhập nháp: Sửa phiếu draft theo quyền. (Không cần phân rã sâu hơn).
+  - UC20.3 — Xác nhận phiếu nhập: Xác nhận và cộng tồn. (Không cần phân rã sâu hơn).
+  - UC20.4 — Hủy phiếu nhập nháp: Hủy phiếu chưa xác nhận theo quyền. (Không cần phân rã sâu hơn).
+- **UC21 — Quản lý dữ liệu kho**
+  - UC21.1 — Quản lý nguyên liệu: Xem; Manager/Admin tạo, sửa, ngừng hoạt động. (Không cần phân rã sâu hơn).
+  - UC21.2 — Quản lý nhà cung cấp: Xem; Manager/Admin thêm/sửa/trạng thái. (Không cần phân rã sâu hơn).
+  - UC21.3 — Quản lý công thức và định mức: Xem; Manager/Admin cập nhật công thức. (Không cần phân rã sâu hơn).
+- **UC22 — Quản lý sản phẩm, danh mục và khuyến mãi**
+  - UC22.1 — Tra cứu sản phẩm và danh mục: Xem catalog; website GET public. (Không cần phân rã sâu hơn).
+  - UC22.2 — Quản lý sản phẩm: Tạo/sửa/xóa sản phẩm và ảnh. (Không cần phân rã sâu hơn).
+  - UC22.3 — Quản lý danh mục: Tạo/sửa/xóa danh mục. (Không cần phân rã sâu hơn).
+  - UC22.4 — Quản lý khuyến mãi: Cập nhật dạng/giá trị/thời hạn khuyến mãi. (Không cần phân rã sâu hơn).
+- **UC23 — Quản lý nhân viên**
+  - UC23.1 — Xem danh sách nhân viên: Liệt kê staff/manager. (Không cần phân rã sâu hơn).
+  - UC23.2 — Tạo nhân viên: Tạo tài khoản staff/manager theo quyền. (Không cần phân rã sâu hơn).
+  - UC23.3 — Cập nhật hồ sơ hoặc trạng thái nhân viên: Sửa hồ sơ hoặc khóa. (Không cần phân rã sâu hơn).
+  - UC23.4 — Xóa nhân viên: Xóa tài khoản nhân viên. (Không cần phân rã sâu hơn).
+  - UC23.5 — Đặt lại mật khẩu nhân viên: Reset password nhân viên. (Không cần phân rã sâu hơn).
+- **UC24 — Gán vai trò nhân viên**
+  - UC24.1 — Chọn nhân viên và vai trò mới: Chọn nhân viên và role staff/manager. (Không cần phân rã sâu hơn).
+  - UC24.2 — Lưu thay đổi vai trò: Cập nhật role trong user record. (Không cần phân rã sâu hơn).
+- **UC25 — Quản lý tài khoản người dùng**
+  - UC25.1 — Xem danh sách/chi tiết tài khoản: Tra cứu tài khoản. (Không cần phân rã sâu hơn).
+  - UC25.2 — Tạo hoặc cập nhật tài khoản: Quản lý thông tin/role. (Không cần phân rã sâu hơn).
+  - UC25.3 — Khóa hoặc mở khóa tài khoản: Đổi trạng thái active. (Không cần phân rã sâu hơn).
+  - UC25.4 — Đặt lại mật khẩu tài khoản: Đặt password tài khoản. (Không cần phân rã sâu hơn).
+- **UC26 — Cấu hình giao hàng cửa hàng**
+  - UC26.1 — Xem thiết lập giao hàng: Xem thiết lập hiện tại. (Không cần phân rã sâu hơn).
+  - UC26.2 — Tra cứu vị trí cửa hàng: Tìm vị trí/địa chỉ cửa hàng. (Không cần phân rã sâu hơn).
+  - UC26.3 — Cập nhật thiết lập giao hàng: Lưu tọa độ và thiết lập. (Không cần phân rã sâu hơn).
+- **UC27 — Theo dõi và xử lý tiêu thụ nguyên liệu theo đơn**
+  - UC27.1 — Xem danh sách/tổng quan tiêu thụ: Theo dõi trạng thái nguyên liệu đã trừ. (Không cần phân rã sâu hơn).
+  - UC27.2 — Xem chi tiết tiêu thụ theo đơn: Tra cứu thiếu hụt/giao dịch theo đơn. (Không cần phân rã sâu hơn).
+  - UC27.3 — Thử lại tiêu thụ nguyên liệu: Thử trừ lại sau khi bổ sung tồn/sửa recipe. (Không cần phân rã sâu hơn).
+- **UC28 — Mua lại đơn hàng**
+  - UC28.1 — Thêm lại sản phẩm từ đơn cũ vào giỏ: Lặp các item còn product reference, gọi API add-to-cart từng item; giá được lấy lại tại thời điểm thêm. Nếu một request giữa vòng lặp lỗi thì item trước đó không được rollback. (Không cần phân rã sâu hơn).
+- **UC29 — Sửa thông tin đơn hàng của tôi**
+  - UC29.1 — Sửa thông tin nhận hàng/ghi chú: Chỉ chủ đơn pending; có thể giữ địa chỉ cũ hoặc chọn địa chỉ đã lưu; nếu đổi địa chỉ hệ thống xác minh và tính lại phí giao hàng/tổng tiền. (Không cần phân rã sâu hơn).

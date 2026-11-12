@@ -1,13 +1,25 @@
 import { FaUserCircle, FaSignOutAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { syncSocketAuth } from "../services/socket";
+import api from "../services/api";
+import { toast } from "react-toastify";
 
 export default function ModalAccount() {
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (error) {
+      if (error.response?.status !== 401) {
+        toast.error(error.response?.data?.message || "Không thể đăng xuất. Vui lòng thử lại.");
+        return;
+      }
+    }
+
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     syncSocketAuth();
+    toast.success("Đăng xuất thành công");
     window.location.href = "http://localhost:5173/login";
   };
 

@@ -4,6 +4,7 @@ import { FaEdit, FaEye, FaKey, FaLock, FaPlus, FaSearch, FaUnlock } from "react-
 
 import api from "../services/api";
 import "../style/account.css";
+import { confirmAction } from "../services/notifications";
 
 const ROLE_LABELS = { all: "Tất cả", user: "Khách hàng", staff: "Nhân viên", manager: "Quản lý", admin: "Admin" };
 const EMPTY_FORM = { name: "", email: "", phone: "", password: "", role: "user" };
@@ -63,7 +64,11 @@ export default function Account() {
   };
 
   const toggleStatus = async (account) => {
-    if (!window.confirm(`${account.isActive ? "Khóa" : "Mở khóa"} tài khoản ${account.email}?`)) return;
+    if (!(await confirmAction({
+      title: `${account.isActive ? "Khóa" : "Mở khóa"} tài khoản?`,
+      message: `Bạn có chắc muốn ${account.isActive ? "khóa" : "mở khóa"} tài khoản ${account.email}?`,
+      confirmText: account.isActive ? "Khóa tài khoản" : "Mở khóa",
+    }))) return;
     try {
       await api.patch(`/accounts/${account._id}/status`);
       toast.success(account.isActive ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản");

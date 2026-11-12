@@ -1,5 +1,4 @@
 import './App.css'
-import { useEffect } from "react";
 import Topbar from './components/AdminLayout'
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AdminLayout from './components/AdminLayout';
@@ -33,15 +32,6 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";           
 
 function App() {
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
-    if (token) {
-      localStorage.setItem("token", token);
-      window.history.replaceState({}, document.title, "/");
-    }
-  }, []);
-
   return (
     <>
       <BrowserRouter>

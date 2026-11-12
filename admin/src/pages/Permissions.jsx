@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import "../style/staff.css";
 import { FaInfoCircle, FaUser, FaUserShield, FaUserTie } from "react-icons/fa";
+import { confirmAction } from "../services/notifications";
 
 const ROLE_OPTIONS = [
   { value: "staff", label: "Nhân viên" },
@@ -40,21 +40,15 @@ export default function Permissions() {
   const handleChangeRole = async (staff, newRole) => {
     if (newRole === staff.role) return;
 
-    const result = await Swal.fire({
+    const confirmed = await confirmAction({
       title: "Đổi vai trò?",
-      text: `Đổi vai trò của "${staff.name}" thành "${
+      message: `Đổi vai trò của "${staff.name}" thành "${
         ROLE_OPTIONS.find((r) => r.value === newRole)?.label
       }"?`,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#2563eb",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Đồng ý",
-      cancelButtonText: "Hủy",
-      reverseButtons: true,
+      type: "question",
     });
 
-    if (!result.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
       const token = localStorage.getItem("token");

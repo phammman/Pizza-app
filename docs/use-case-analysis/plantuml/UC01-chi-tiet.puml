@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Dịch vụ email SMTP (Gmail)" as SMTP
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC01 — Tạo tài khoản khách hàng" {
+    usecase "UC01.1 — Yêu cầu OTP đăng ký" as X1
+    usecase "UC01.2 — Hoàn tất đăng ký" as X2
+    usecase "UC01.3 — Xác minh OTP đăng ký" as X3
+  }
+}
+KH -- X1
+SMTP -- X1
+KH -- X2
+KH -- X3
+X2 ..> X3 : <<include>>\n[OTP bắt buộc]
+@enduml

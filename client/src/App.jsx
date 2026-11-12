@@ -20,6 +20,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Profile from "./components/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
+import OrderResult from "./pages/OrderResult";
 import socket from "./services/socket"; //  thêm import
 
 
@@ -122,6 +123,7 @@ function App() {
           <Route path="/register" element={<Register />} />        
           <Route path="/shoppingcart" element={<ShoppingCart />} />       
           <Route path="/checkout" element={<Checkout />} /> 
+          <Route path="/order-result" element={<OrderResult />} />
           <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/profile" element={<Profile />} />

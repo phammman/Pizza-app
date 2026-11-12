@@ -8,6 +8,7 @@ const {
   verifyToken,
   requireRole,
 } = require("../middlewares/authMiddleware");
+const revokeUserSessions = require("../utils/revokeUserSessions");
 
 const router = express.Router();
 
@@ -251,6 +252,7 @@ router.put(
 
       if (password) {
         updateData.password = await bcrypt.hash(password, 10);
+        await revokeUserSessions(target._id, req.app.get("io"));
       }
 
       const updated =
@@ -454,6 +456,7 @@ router.put(
       const hashedPassword =
         await bcrypt.hash(password, 10);
 
+      await revokeUserSessions(target._id, req.app.get("io"));
       await User.findByIdAndUpdate(
 
         req.params.id,

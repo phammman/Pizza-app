@@ -1,0 +1,144 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+actor "Dịch vụ email SMTP (Gmail)" as SMTP
+actor "Dịch vụ Photon Geocoding" as PHOTON
+actor "Dịch vụ OSRM Routing" as OSRM
+actor "Cổng thanh toán MoMo" as MOMO
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "Tài khoản và xác thực" {
+    usecase "UC01\nTạo tài khoản khách hàng" as UC01
+    usecase "UC02\nĐăng nhập và đăng xuất" as UC02
+    usecase "UC03\nKhôi phục mật khẩu" as UC03
+    usecase "UC04\nXác minh OTP email" as UC04
+    usecase "UC05\nXem hồ sơ và đổi mật khẩu cá nhân" as UC05
+  }
+  package "Bán hàng trực tuyến" {
+    usecase "UC06\nQuản lý địa chỉ giao hàng đã lưu" as UC06
+    usecase "UC07\nTra cứu thực đơn và khuyến mãi" as UC07
+    usecase "UC08\nQuản lý giỏ hàng" as UC08
+    usecase "UC09\nTính phí giao hàng" as UC09
+    usecase "UC10\nĐặt hàng trực tuyến" as UC10
+    usecase "UC12\nTheo dõi đơn hàng của tôi" as UC12
+    usecase "UC13\nHủy đơn hàng của tôi" as UC13
+    usecase "UC28\nMua lại đơn hàng" as UC28
+    usecase "UC29\nSửa thông tin đơn hàng của tôi" as UC29
+  }
+  package "Thanh toán" {
+    usecase "UC11\nThanh toán qua MoMo" as UC11
+  }
+  package "Vận hành cửa hàng" {
+    usecase "UC14\nXử lý đơn hàng cửa hàng" as UC14
+    usecase "UC15\nTạo đơn bán tại POS" as UC15
+    usecase "UC16\nTra cứu đơn POS và xem tổng hợp sổ quỹ" as UC16
+    usecase "UC17\nXem dashboard và báo cáo bán hàng" as UC17
+    usecase "UC18\nXem tồn kho và lịch sử giao dịch" as UC18
+    usecase "UC19\nGhi nhận giao dịch kho" as UC19
+    usecase "UC20\nQuản lý phiếu nhập kho" as UC20
+    usecase "UC21\nQuản lý dữ liệu kho" as UC21
+  }
+  package "Quản trị danh mục" {
+    usecase "UC22\nQuản lý sản phẩm, danh mục và khuyến mãi" as UC22
+  }
+  package "Quản trị hệ thống" {
+    usecase "UC23\nQuản lý nhân viên" as UC23
+    usecase "UC24\nGán vai trò nhân viên" as UC24
+    usecase "UC25\nQuản lý tài khoản người dùng" as UC25
+    usecase "UC26\nCấu hình giao hàng cửa hàng" as UC26
+  }
+  package "Vận hành kho" {
+    usecase "UC27\nTheo dõi và xử lý tiêu thụ nguyên liệu theo đơn" as UC27
+  }
+}
+KH -- UC01
+SMTP -- UC01
+KH -- UC02
+NV -- UC02
+QL -- UC02
+AD -- UC02
+KH -- UC03
+NV -- UC03
+QL -- UC03
+AD -- UC03
+SMTP -- UC03
+KH -- UC04
+NV -- UC04
+QL -- UC04
+AD -- UC04
+SMTP -- UC04
+KH -- UC05
+KH -- UC06
+PHOTON -- UC06
+KH -- UC07
+KH -- UC08
+KH -- UC09
+PHOTON -- UC09
+OSRM -- UC09
+KH -- UC10
+PHOTON -- UC10
+OSRM -- UC10
+MOMO -- UC10
+KH -- UC11
+NV -- UC11
+QL -- UC11
+AD -- UC11
+MOMO -- UC11
+KH -- UC12
+KH -- UC13
+KH -- UC28
+KH -- UC29
+PHOTON -- UC29
+OSRM -- UC29
+NV -- UC14
+QL -- UC14
+AD -- UC14
+NV -- UC15
+QL -- UC15
+AD -- UC15
+MOMO -- UC15
+NV -- UC16
+QL -- UC16
+AD -- UC16
+NV -- UC17
+QL -- UC17
+AD -- UC17
+NV -- UC18
+QL -- UC18
+AD -- UC18
+NV -- UC19
+QL -- UC19
+AD -- UC19
+NV -- UC20
+QL -- UC20
+AD -- UC20
+NV -- UC21
+QL -- UC21
+AD -- UC21
+NV -- UC22
+QL -- UC22
+AD -- UC22
+QL -- UC23
+AD -- UC23
+AD -- UC24
+AD -- UC25
+AD -- UC26
+PHOTON -- UC26
+NV -- UC27
+QL -- UC27
+AD -- UC27
+
+note right of UC16
+  Sổ quỹ POS triển khai một phần.
+end note
+note right of UC22
+  UI CRUD danh mục cần xác minh.
+end note
+@enduml

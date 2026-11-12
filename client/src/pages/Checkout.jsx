@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import QRCode from "qrcode";
@@ -19,6 +19,7 @@ import {
 } from "react-icons/fa";
 
 import api from "../services/api";
+import { confirmAction } from "../services/notifications";
 import { getProductPriceInfo } from "../untils/promotion";
 import DeliveryAddressForm from "../components/DeliveryAddressForm";
 import "../style/CheckoutAddress.css";
@@ -35,9 +36,13 @@ export default function Checkout() {
 
   const [loading, setLoading] =
     useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const submitInProgress = useRef(false);
 
   const [savedAddresses, setSavedAddresses] = useState([]);
-  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    () => localStorage.getItem("selectedDeliveryAddressId") || "",
+  );
   const [deliveryConfigured, setDeliveryConfigured] = useState(null);
   const [deliveryQuote, setDeliveryQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -164,6 +169,23 @@ export default function Checkout() {
   }, []);
 
   useEffect(() => {
+    if (selectedAddressId) {
+      localStorage.setItem("selectedDeliveryAddressId", selectedAddressId);
+    } else {
+      localStorage.removeItem("selectedDeliveryAddressId");
+    }
+    window.dispatchEvent(new Event("delivery-address-changed"));
+  }, [selectedAddressId]);
+
+  useEffect(() => {
+    const syncSelectedAddress = () => {
+      setSelectedAddressId(localStorage.getItem("selectedDeliveryAddressId") || "");
+    };
+    window.addEventListener("delivery-address-changed", syncSelectedAddress);
+    return () => window.removeEventListener("delivery-address-changed", syncSelectedAddress);
+  }, []);
+
+  useEffect(() => {
     if (!selectedAddressId || deliveryConfigured === null) {
       setDeliveryQuote(null);
       setQuoteError("");
@@ -239,6 +261,14 @@ export default function Checkout() {
     0
 
   );
+  const originalTotal = cart.reduce((sum, item) => {
+    const product = item.product;
+    const basePrice = item.size && product?.sizes?.length
+      ? product.sizes.find((size) => size.size === item.size)?.price || 0
+      : product?.price || 0;
+    return sum + getProductPriceInfo(product, basePrice).originalPrice * item.quantity;
+  }, 0);
+  const discount = Math.max(0, originalTotal - total);
   const selectedAddress = savedAddresses.find((address) => address._id === selectedAddressId);
   const totalWithDelivery = total + (deliveryQuote?.deliveryFee || 0);
 
@@ -275,7 +305,11 @@ export default function Checkout() {
   };
 
   const deleteAddress = async (address) => {
-    if (!window.confirm(`Xóa địa chỉ “${address.label}”?`)) return;
+    if (!(await confirmAction({
+      title: "Xóa địa chỉ?",
+      message: `Bạn có chắc muốn xóa địa chỉ “${address.label}” không?`,
+      confirmText: "Xóa địa chỉ",
+    }))) return;
     try {
       await api.delete(`/addresses/${address._id}`);
       await fetchSavedAddresses();
@@ -300,6 +334,7 @@ export default function Checkout() {
   // =========================
 
   const placeOrder = async () => {
+    if (submitInProgress.current) return;
 
     if (!selectedAddressId) {
       toast.error("Vui lòng chọn hoặc thêm địa chỉ giao hàng");
@@ -321,10 +356,10 @@ export default function Checkout() {
 
     }
 
-    try {
+    submitInProgress.current = true;
+    setSubmitting(true);
 
-      const token =
-        localStorage.getItem("token");
+    try {
 
       const selectedItems =
         cart.map((item) => ({
@@ -340,25 +375,39 @@ export default function Checkout() {
 
         }));
 
+      const requestPayload = {
+        addressId: selectedAddressId,
+        note: formData.note,
+        paymentMethod: formData.paymentMethod,
+        selectedItems,
+      };
+      const requestSignature = JSON.stringify(requestPayload);
+      const idempotencyStorageKey = "checkoutIdempotency";
+      let storedCheckout;
+      try {
+        storedCheckout = JSON.parse(localStorage.getItem(idempotencyStorageKey) || "null");
+      } catch {
+        storedCheckout = null;
+      }
+      const idempotencyKey = storedCheckout?.signature === requestSignature &&
+        typeof storedCheckout.key === "string"
+        ? storedCheckout.key
+        : crypto.randomUUID();
+      localStorage.setItem(idempotencyStorageKey, JSON.stringify({
+        signature: requestSignature,
+        key: idempotencyKey,
+      }));
+
+      const token = localStorage.getItem("token");
       const res = await api.post(
 
         "/orders/checkout",
 
-        {
-          addressId: selectedAddressId,
-
-          note:
-            formData.note,
-
-          paymentMethod:
-            formData.paymentMethod,
-
-          selectedItems,
-
-        },
+        requestPayload,
 
         {
           headers: {
+            "Idempotency-Key": idempotencyKey,
             Authorization:
               `Bearer ${token}`,
           },
@@ -373,6 +422,7 @@ export default function Checkout() {
 
       const momoResp = res.data?.data?.momo;
       if (formData.paymentMethod === "momo" && momoResp) {
+        localStorage.removeItem(idempotencyStorageKey);
         localStorage.removeItem("checkoutItems");
         window.dispatchEvent(new Event("cart-changed"));
         setMomoPayment(momoResp);
@@ -380,6 +430,7 @@ export default function Checkout() {
       }
 
       toast.success("Đặt hàng thành công");
+      localStorage.removeItem(idempotencyStorageKey);
       // clear checkout local
       localStorage.removeItem("checkoutItems");
       // update cart badge realtime
@@ -394,6 +445,10 @@ export default function Checkout() {
           error
       );
 
+      if (error.response?.data?.code === "PAYMENT_FAILED") {
+        localStorage.removeItem("checkoutIdempotency");
+      }
+
       toast.error(
 
         error.response?.data
@@ -403,6 +458,9 @@ export default function Checkout() {
 
       );
 
+    } finally {
+      submitInProgress.current = false;
+      setSubmitting(false);
     }
 
   };
@@ -420,7 +478,13 @@ export default function Checkout() {
   return (
 
     <>
-      <div className="checkout-container">
+      <form
+        className="checkout-container"
+        onSubmit={(event) => {
+          event.preventDefault();
+          placeOrder();
+        }}
+      >
         <div className="checkout-wrapper">
           <section className="checkout-form-panel">
             <header className="checkout-panel-heading">
@@ -564,8 +628,8 @@ export default function Checkout() {
                   <small>Chúng tôi cam kết bảo vệ thông tin cá nhân của bạn.</small>
                 </span>
               </div>
-              <button className="place-order-btn" onClick={placeOrder} disabled={!selectedAddressId || !deliveryQuote || quoteLoading}>
-                <FaCreditCard />Đặt hàng <span aria-hidden="true">→</span>
+              <button className="place-order-btn" type="submit" disabled={!selectedAddressId || !deliveryQuote || quoteLoading || submitting}>
+                <FaCreditCard />{submitting ? "Đang xử lý..." : "Đặt hàng"} <span aria-hidden="true">→</span>
               </button>
             </div>
           </section>
@@ -607,15 +671,19 @@ export default function Checkout() {
               <span>Tạm tính</span>
               <strong>{total.toLocaleString("vi-VN")}đ</strong>
             </div>
+            <div className="checkout-subtotal">
+              <span>Giảm giá</span>
+              <strong>{discount > 0 ? `-${discount.toLocaleString("vi-VN")}đ` : "- 0đ"}</strong>
+            </div>
             <div className="checkout-delivery-row">
               <span>Phí giao hàng</span>
               <strong>
-                {quoteLoading ? "Đang tính..." : deliveryQuote ? `${deliveryQuote.deliveryFee.toLocaleString("vi-VN")}đ` : "--"}
+                {quoteLoading ? "Đang tính..." : deliveryQuote ? `${deliveryQuote.deliveryFee.toLocaleString("vi-VN")}đ` : quoteError || "Chọn địa chỉ để tính"}
               </strong>
             </div>
             <div className="checkout-total">
               <span>Tổng tiền</span>
-              <strong>{totalWithDelivery.toLocaleString("vi-VN")}đ</strong>
+              <strong>{deliveryQuote ? `${totalWithDelivery.toLocaleString("vi-VN")}đ` : "--"}</strong>
             </div>
 
             <div className="checkout-assurances">
@@ -624,7 +692,7 @@ export default function Checkout() {
             </div>
           </aside>
         </div>
-      </div>
+      </form>
 
       {addressDialogOpen && (
         <DeliveryAddressForm

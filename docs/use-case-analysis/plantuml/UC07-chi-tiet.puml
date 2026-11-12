@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC07 — Tra cứu thực đơn và khuyến mãi" {
+    usecase "UC07.1 — Xem sản phẩm theo danh mục" as X1
+    usecase "UC07.2 — Tìm kiếm sản phẩm" as X2
+    usecase "UC07.3 — Xem chi tiết sản phẩm và khuyến mãi" as X3
+  }
+}
+KH -- X1
+KH -- X2
+KH -- X3
+@enduml

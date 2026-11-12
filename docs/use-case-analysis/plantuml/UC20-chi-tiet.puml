@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC20 — Quản lý phiếu nhập kho" {
+    usecase "UC20.1 — Lập phiếu nhập kho" as X1
+    usecase "UC20.2 — Sửa phiếu nhập nháp" as X2
+    usecase "UC20.3 — Xác nhận phiếu nhập" as X3
+    usecase "UC20.4 — Hủy phiếu nhập nháp" as X4
+  }
+}
+NV -- X1
+QL -- X1
+AD -- X1
+NV -- X2
+QL -- X2
+AD -- X2
+NV -- X3
+QL -- X3
+AD -- X3
+NV -- X4
+QL -- X4
+AD -- X4
+@enduml

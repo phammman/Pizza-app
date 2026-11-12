@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Dịch vụ Photon Geocoding" as PHOTON
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC06 — Quản lý địa chỉ giao hàng đã lưu" {
+    usecase "UC06.1 — Xem địa chỉ đã lưu" as X1
+    usecase "UC06.2 — Thêm địa chỉ giao hàng" as X2
+    usecase "UC06.3 — Sửa hoặc đặt mặc định địa chỉ" as X3
+    usecase "UC06.4 — Xóa địa chỉ" as X4
+  }
+}
+KH -- X1
+KH -- X2
+PHOTON -- X2
+KH -- X3
+PHOTON -- X3
+KH -- X4
+@enduml

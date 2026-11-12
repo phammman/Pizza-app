@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 
 const User = require("../models/userModel");
 const { verifyToken, requireAdmin } = require("../middlewares/authMiddleware");
+const revokeUserSessions = require("../utils/revokeUserSessions");
 
 const router = express.Router();
 const publicFields = "-password -otpCode -otpExpire";
@@ -167,6 +168,7 @@ router.put("/:id/password", async (req, res) => {
         .json({ success: false, message: "Không tìm thấy tài khoản" });
     user.password = await bcrypt.hash(password, 10);
     addActivity(user, "Mật khẩu được đặt lại bởi quản trị viên");
+    await revokeUserSessions(user._id, req.app.get("io"));
     await user.save();
     res.json({ success: true, message: "Đặt lại mật khẩu thành công" });
   } catch (error) {

@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Dịch vụ Photon Geocoding" as PHOTON
+actor "Dịch vụ OSRM Routing" as OSRM
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC29 — Sửa thông tin đơn hàng của tôi" {
+    usecase "UC29.1 — Sửa thông tin nhận hàng và ghi chú" as X1
+  }
+}
+KH -- X1
+PHOTON -- X1
+OSRM -- X1
+@enduml

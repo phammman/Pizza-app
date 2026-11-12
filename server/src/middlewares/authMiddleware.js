@@ -1,57 +1,67 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/userModel");
+const AuthSession = require("../models/authSessionModel");
 
 // =============================
 // VERIFY TOKEN
 // =============================
 
-const verifyToken = (req, res, next) => {
+const verifyToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
 
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      success: false,
+      message: "Không có token",
+    });
+  }
+
+  let decoded;
   try {
+    decoded = jwt.verify(authHeader.slice("Bearer ".length), process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({
+      success: false,
+      message: "Token không hợp lệ hoặc đã hết hạn",
+    });
+  }
 
-    const authHeader =
-      req.headers.authorization;
-
-    // kiểm tra header
-    if (
-      !authHeader ||
-      !authHeader.startsWith("Bearer ")
-    ) {
-
-      return res.status(401).json({
-        success: false,
-        message: "Không có token",
-      });
-
-    }
-
-    // lấy token
-    const token =
-      authHeader.split(" ")[1];
-
-    // verify
-    const decoded =
-      jwt.verify(
-        token,
-        process.env.JWT_SECRET
-      );
-
-    // gắn user
-    req.user = decoded;
-
-    // next middleware
-    next();
-
-  } catch (error) {
-
-    console.log(error);
-
+  if (!decoded.id || !decoded.jti) {
     return res.status(401).json({
       success: false,
       message: "Token không hợp lệ",
     });
-
   }
 
+  let account;
+  let session;
+  try {
+    [account, session] = await Promise.all([
+      User.findById(decoded.id).select("role isActive").lean(),
+      AuthSession.findOne({
+        user: decoded.id,
+        jti: decoded.jti,
+        revokedAt: null,
+        expiresAt: { $gt: new Date() },
+      }).lean(),
+    ]);
+  } catch (error) {
+    console.error("AUTH ACCOUNT LOOKUP ERROR:", error);
+    return res.status(503).json({
+      success: false,
+      message: "Không thể xác minh trạng thái tài khoản lúc này",
+    });
+  }
+
+  if (!account || account.isActive === false || !session) {
+    return res.status(401).json({
+      success: false,
+      message: "Phiên đăng nhập không còn hiệu lực",
+    });
+  }
+
+  req.user = { ...decoded, role: account.role };
+  return next();
 };
 
 // =============================

@@ -7,6 +7,7 @@ import "../style/promotion.css";
 import { isPromotionActive, applyPromotion } from "../untils/promotion";
 import { FaEdit, FaEye, FaPlus, FaSearch, FaTag, FaTrash } from "react-icons/fa";
 import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
+import { confirmAction } from "../services/notifications";
 
 export default function Promotions() {
   const [promoData, setPromoData] = useState([]);
@@ -31,7 +32,11 @@ export default function Promotions() {
   useRealtimeRefresh(fetchPromotions, ["catalog:changed"], true);
 
   const handleDeletePromo = async (productId) => {
-    if (!window.confirm("Bạn chắc chắn muốn xóa khuyến mãi này?")) return;
+    if (!(await confirmAction({
+      title: "Xóa khuyến mãi?",
+      message: "Bạn có chắc chắn muốn xóa khuyến mãi này?",
+      confirmText: "Xóa khuyến mãi",
+    }))) return;
 
     try {
       const token = localStorage.getItem("token");

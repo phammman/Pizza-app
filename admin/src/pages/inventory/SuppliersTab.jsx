@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import { FaSearch, FaPlus, FaEdit, FaLock, FaLockOpen, FaTruck, FaFileInvoice } from "react-icons/fa";
 import api from "../../services/api";
 import Pagination from "./Pagination";
 import SupplierFormModal from "./SupplierFormModal";
 import { errMsg, fmtDate, fmtMoney } from "./inventoryUtils";
+import { confirmAction } from "../../services/notifications";
 
 export default function SuppliersTab({ refreshKey, canManage, canOperate, onChanged }) {
   const navigate = useNavigate();
@@ -53,20 +53,14 @@ export default function SuppliersTab({ refreshKey, canManage, canOperate, onChan
 
   const toggleActive = async (s) => {
     const locking = s.isActive;
-    const r = await Swal.fire({
+    const confirmed = await confirmAction({
       title: locking ? "Ngừng hợp tác nhà cung cấp?" : "Mở lại nhà cung cấp?",
-      text: locking
+      message: locking
         ? "Sẽ không thể chọn nhà cung cấp này cho phiếu nhập mới. Các phiếu cũ vẫn được giữ."
         : "Nhà cung cấp có thể được chọn lại khi lập phiếu nhập.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: locking ? "#e53935" : "#16a34a",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: locking ? "Ngừng hợp tác" : "Mở lại",
-      cancelButtonText: "Hủy",
-      reverseButtons: true,
+      confirmText: locking ? "Ngừng hợp tác" : "Mở lại",
     });
-    if (!r.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
       const res = await api.patch(`/suppliers/${s._id}/status`, { isActive: !s.isActive });

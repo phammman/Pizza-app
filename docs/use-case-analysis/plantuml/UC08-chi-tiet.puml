@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC08 — Quản lý giỏ hàng" {
+    usecase "UC08.1 — Xem giỏ hàng" as X1
+    usecase "UC08.2 — Thêm sản phẩm vào giỏ" as X2
+    usecase "UC08.3 — Cập nhật mặt hàng trong giỏ" as X3
+    usecase "UC08.4 — Xóa mặt hàng khỏi giỏ" as X4
+  }
+}
+KH -- X1
+KH -- X2
+KH -- X3
+KH -- X4
+@enduml

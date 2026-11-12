@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC17 — Xem dashboard và báo cáo bán hàng" {
+    usecase "UC17.1 — Xem dashboard cửa hàng" as X1
+    usecase "UC17.2 — Xem báo cáo bán hàng" as X2
+  }
+}
+NV -- X1
+QL -- X1
+AD -- X1
+NV -- X2
+QL -- X2
+AD -- X2
+@enduml

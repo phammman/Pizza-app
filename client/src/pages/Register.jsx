@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { showNotice } from "../services/notifications";
 
 
 const STEPS = { INFO: 1, OTP: 2, PASSWORD: 3 };
@@ -51,10 +52,10 @@ export default function Register() {
   // =========================
   const handleSendOTP = async () => {
     if (!formData.name.trim())
-      return alert("Vui lòng nhập họ và tên");
+      return showNotice("Vui lòng nhập họ và tên.", { type: "warning" });
 
     if (!formData.email.trim())
-      return alert("Vui lòng nhập email");
+      return showNotice("Vui lòng nhập email.", { type: "warning" });
 
     try {
       setLoadingOtp(true);
@@ -69,9 +70,10 @@ export default function Register() {
 
       startCountdown();
     } catch (error) {
-      alert(
+      await showNotice(
         error.response?.data?.message ||
-          "Gửi OTP thất bại"
+          "Gửi OTP thất bại",
+        { type: "error" }
       );
     } finally {
       setLoadingOtp(false);
@@ -91,11 +93,12 @@ export default function Register() {
 
       startCountdown();
 
-      alert("Đã gửi lại OTP");
+      await showNotice("Đã gửi lại mã OTP.", { type: "success" });
     } catch (error) {
-      alert(
+      await showNotice(
         error.response?.data?.message ||
-          "Gửi lại OTP thất bại"
+          "Gửi lại OTP thất bại",
+        { type: "error" }
       );
     } finally {
       setLoadingOtp(false);
@@ -110,9 +113,7 @@ export default function Register() {
       !formData.otp ||
       formData.otp.length !== 6
     ) {
-      return alert(
-        "Vui lòng nhập đủ 6 số OTP"
-      );
+      return showNotice("Vui lòng nhập đủ 6 số OTP.", { type: "warning" });
     }
 
     try {
@@ -124,14 +125,15 @@ export default function Register() {
         }
       );
 
-      alert(res.data.message);
+      await showNotice(res.data.message, { type: "success" });
 
       // chỉ sang bước password khi OTP đúng
       setStep(STEPS.PASSWORD);
     } catch (error) {
-      alert(
+      await showNotice(
         error.response?.data?.message ||
-          "OTP không đúng"
+          "OTP không đúng",
+        { type: "error" }
       );
     }
   };
@@ -143,22 +145,16 @@ export default function Register() {
     e.preventDefault();
 
     if (!agree)
-      return alert(
-        "Bạn cần đồng ý điều khoản"
-      );
+      return showNotice("Bạn cần đồng ý điều khoản.", { type: "warning" });
 
     if (formData.password.length < 6)
-      return alert(
-        "Mật khẩu tối thiểu 6 ký tự"
-      );
+      return showNotice("Mật khẩu tối thiểu 6 ký tự.", { type: "warning" });
 
     if (
       formData.password !==
       formData.confirmPassword
     ) {
-      return alert(
-        "Mật khẩu xác nhận không khớp"
-      );
+      return showNotice("Mật khẩu xác nhận không khớp.", { type: "warning" });
     }
 
     try {
@@ -174,13 +170,14 @@ export default function Register() {
         }
       );
 
-      alert(res.data.message);
+      await showNotice(res.data.message, { type: "success" });
 
       navigate("/login");
     } catch (error) {
-      alert(
+      await showNotice(
         error.response?.data?.message ||
-          "Đăng ký thất bại"
+          "Đăng ký thất bại",
+        { type: "error" }
       );
     } finally {
       setLoadingSubmit(false);

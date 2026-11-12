@@ -44,7 +44,7 @@ export default function PromoSection() {
 
   return (
     <ProductList
-      title="🔥 Khuyến mãi hot"
+      title="Khuyến mãi hot"
       products={promoProducts}
     />
   );

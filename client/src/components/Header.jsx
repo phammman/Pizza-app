@@ -17,9 +17,10 @@ import {
 } from "react-router-dom";
 
 import CartIcon from "./CartIcon";
+import HeaderDeliveryAddress from "./HeaderDeliveryAddress";
 
 import api from "../services/api";
-import { syncSocketAuth } from "../services/socket";
+import { logout } from "../services/auth";
 
 import {
   FaArrowRightFromBracket,
@@ -29,7 +30,6 @@ import {
   FaClipboardList,
   FaChevronDown,
   FaMagnifyingGlass,
-  FaTruck,
   FaHouse,
   FaPercent,
   FaPizzaSlice,
@@ -40,7 +40,6 @@ import {
   FaLeaf,
   FaMartiniGlassCitrus,
 } from "react-icons/fa6";
-import { Truck } from "lucide-react";
 
 export default function Header() {
 
@@ -348,23 +347,22 @@ export default function Header() {
   // =========================
   // LOGOUT
   // =========================
-  const handleLogout = () => {
+  const handleLogout = async () => {
 
     setShowAccountMenu(false);
 
-    localStorage.removeItem("token");
-
-    localStorage.removeItem("user");
-
-    syncSocketAuth();
+    try {
+      await logout();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Không thể đăng xuất. Vui lòng thử lại.");
+      return;
+    }
 
     setUser(null);
 
     setCartCount(0);
 
-    toast.success(
-      "Đăng xuất thành công"
-    );
+    toast.success("Đăng xuất thành công");
 
     navigate("/");
 
@@ -375,10 +373,10 @@ export default function Header() {
       <div className="header-shell">
         <div className="header">
           <Link to="/" className="brand-link">
-            <img className="logo-icon" src={LogoImg} alt="Logo" />
             <div className="brand-text">
-              <strong>PeManax</strong>
-              <span>PIZZA &amp; MORE</span>
+            <img className="logo-icon" src={LogoImg} alt="Logo" />
+              {/* <strong>PeManax</strong>
+              <span>PIZZA &amp; MORE</span> */}
             </div>
           </Link>
 
@@ -417,15 +415,7 @@ export default function Header() {
           </div>
 
           <div className="header-tools">
-            <button type="button" className="delivery-btn">
-              {/* <FaTruck className="delivery-icon" /> */}
-              <Truck className="delivery-icon" />
-              <div className="delivery-text">
-                <b>Giao hàng</b>
-                <br/>
-                <span>nhanh chóng</span>
-              </div>
-            </button>
+            <HeaderDeliveryAddress user={user} />
 
             <div className="account-section">
               {!user ? (

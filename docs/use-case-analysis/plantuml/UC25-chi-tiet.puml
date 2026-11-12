@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC25 — Quản lý tài khoản người dùng" {
+    usecase "UC25.1 — Xem danh sách/chi tiết tài khoản" as X1
+    usecase "UC25.2 — Tạo hoặc cập nhật tài khoản" as X2
+    usecase "UC25.3 — Khóa hoặc mở khóa tài khoản" as X3
+    usecase "UC25.4 — Đặt lại mật khẩu tài khoản" as X4
+  }
+}
+AD -- X1
+AD -- X2
+AD -- X3
+AD -- X4
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC24 — Gán vai trò nhân viên" {
+    usecase "UC24.1 — Chọn nhân viên và vai trò mới" as X1
+    usecase "UC24.2 — Lưu thay đổi vai trò" as X2
+  }
+}
+AD -- X1
+AD -- X2
+@enduml

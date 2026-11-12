@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import {
   FaSearch, FaEye, FaEdit, FaLock, FaLockOpen, FaArrowDown, FaArrowUp, FaBoxOpen,
 } from "react-icons/fa";
@@ -10,6 +9,7 @@ import StatusBadge from "./StatusBadge";
 import {
   CATEGORY_LABEL, errMsg, fmtMoney, fmtQty,
 } from "./inventoryUtils";
+import { confirmAction } from "../../services/notifications";
 
 const STATUS_CHIPS = [
   ["", "Tất cả"],
@@ -71,20 +71,14 @@ export default function IngredientsTab({
 
   const toggleActive = async (ing) => {
     const locking = ing.isActive;
-    const r = await Swal.fire({
+    const confirmed = await confirmAction({
       title: locking ? "Ngừng sử dụng nguyên liệu?" : "Mở khóa nguyên liệu?",
-      text: locking
+      message: locking
         ? "Nguyên liệu sẽ không thể nhập/xuất và không còn cảnh báo. Lịch sử kho vẫn được giữ."
         : "Nguyên liệu sẽ được sử dụng trở lại.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: locking ? "#e53935" : "#16a34a",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: locking ? "Khóa" : "Mở khóa",
-      cancelButtonText: "Hủy",
-      reverseButtons: true,
+      confirmText: locking ? "Ngừng sử dụng" : "Mở khóa",
     });
-    if (!r.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
       const res = await api.patch(`/inventory/ingredients/${ing._id}/status`, { isActive: !ing.isActive });

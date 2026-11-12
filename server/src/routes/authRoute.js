@@ -5,14 +5,21 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const User = require("../models/userModel");
+const AuthSession = require("../models/authSessionModel");
+const crypto = require("crypto");
 
 const otpGenerator = require("otp-generator");
+const {
+  checkAndRecordResetOtpSend,
+  recordFailedResetOtpAttempt,
+} = require("../utils/passwordResetOtp");
 
 const { sendOTPEmail } = require("../services/mailService");
 
 const {
   verifyToken,
 } = require("../middlewares/authMiddleware");
+const revokeUserSessions = require("../utils/revokeUserSessions");
 
 
 
@@ -144,7 +151,10 @@ router.post(
 
     try {
 
-      const email = req.body.email?.trim().toLowerCase();
+      const email =
+        typeof req.body.email === "string"
+          ? req.body.email.trim().toLowerCase()
+          : "";
 
       if (!email) {
         return res.status(400).json({
@@ -153,8 +163,10 @@ router.post(
         });
       }
 
-      const user =
-        await User.findOne({ email });
+      const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const user = await User.findOne({
+        email: new RegExp(`^${escapedEmail}$`, "i"),
+      });
 
       if (!user) {
 
@@ -165,6 +177,19 @@ router.post(
 
       }
 
+      const normalizedEmail = user.email.trim().toLowerCase();
+      const rateLimit = checkAndRecordResetOtpSend(
+        normalizedEmail,
+        req.ip || req.socket.remoteAddress || "unknown",
+      );
+      if (!rateLimit.allowed) {
+        res.set("Retry-After", String(rateLimit.retryAfterSeconds));
+        return res.status(429).json({
+          success: false,
+          message: "Bạn đã yêu cầu OTP quá nhiều lần. Vui lòng thử lại sau.",
+        });
+      }
+
       const otp =
         otpGenerator.generate(6, {
           upperCaseAlphabets: false,
@@ -172,16 +197,16 @@ router.post(
           specialChars: false,
         });
 
+      await sendOTPEmail(user.email, otp, "reset-password");
+
       global.resetOtpStore =
         global.resetOtpStore || {};
 
-      global.resetOtpStore[email] = {
+      global.resetOtpStore[normalizedEmail] = {
         otp,
-        expire:
-          Date.now() + 5 * 60 * 1000,
+        expire: Date.now() + 5 * 60 * 1000,
+        failedAttempts: 0,
       };
-
-      await sendOTPEmail(email, otp, "reset-password");
 
       res.json({
         success: true,
@@ -212,7 +237,14 @@ router.post(
           "không phải mật khẩu đăng nhập Gmail thông thường.";
       }
 
-      res.status(500).json({
+      const isEmailServiceError =
+        error.code === "EMAIL_CONFIG_MISSING" ||
+        error.responseCode !== undefined ||
+        ["EAUTH", "ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS"].includes(
+          error.code,
+        );
+
+      res.status(isEmailServiceError ? 503 : 500).json({
         success: false,
         message,
       });
@@ -261,10 +293,18 @@ router.post(
       }
 
       if (savedOTP.otp !== otp) {
+        const attempt = recordFailedResetOtpAttempt(savedOTP);
+        if (attempt.locked) {
+          delete global.resetOtpStore[email];
+          return res.status(429).json({
+            success: false,
+            message: "OTP đã bị khóa do nhập sai quá số lần cho phép. Vui lòng yêu cầu mã mới.",
+          });
+        }
 
         return res.status(400).json({
           success: false,
-          message: "OTP không đúng",
+          message: `OTP không đúng. Còn ${attempt.remainingAttempts} lần thử.`,
         });
 
       }
@@ -326,10 +366,18 @@ router.put(
       }
 
       if (savedOTP.otp !== otp) {
+        const attempt = recordFailedResetOtpAttempt(savedOTP);
+        if (attempt.locked) {
+          delete global.resetOtpStore[email];
+          return res.status(429).json({
+            success: false,
+            message: "OTP đã bị khóa do nhập sai quá số lần cho phép. Vui lòng yêu cầu mã mới.",
+          });
+        }
 
         return res.status(400).json({
           success: false,
-          message: "OTP không đúng",
+          message: `OTP không đúng. Còn ${attempt.remainingAttempts} lần thử.`,
         });
 
       }
@@ -352,6 +400,7 @@ router.put(
           10
         );
 
+      await revokeUserSessions(user._id, req.app.get("io"));
       await user.save();
 
       delete global.resetOtpStore[email];
@@ -546,10 +595,7 @@ router.post(
       }
 
       // Nhân viên/quản trị viên đã bị khóa (nghỉ việc) thì không cho đăng nhập
-      if (
-        user.role !== "user" &&
-        user.isActive === false
-      ) {
+      if (user.isActive === false) {
 
         return res.status(403).json({
           success: false,
@@ -575,10 +621,19 @@ router.post(
       }
 
       // token
+      const jti = crypto.randomUUID();
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      await AuthSession.create({
+        user: user._id,
+        jti,
+        expiresAt,
+      });
+
       const token = jwt.sign(
         {
           id: user._id,
           role: user.role,
+          jti,
         },
         process.env.JWT_SECRET,
         {
@@ -662,6 +717,35 @@ router.put(
   }
 );
 
+router.post("/logout", verifyToken, async (req, res) => {
+  try {
+    const result = await AuthSession.updateOne(
+      {
+        user: req.user.id,
+        jti: req.user.jti,
+        revokedAt: null,
+      },
+      { $set: { revokedAt: new Date() } },
+    );
+
+    if (!result.matchedCount) {
+      return res.status(401).json({
+        success: false,
+        message: "Phiên đăng nhập không còn hiệu lực",
+      });
+    }
+
+    req.app.get("io")?.in(`session_${req.user.jti}`).disconnectSockets(true);
+    return res.json({ success: true, message: "Đăng xuất thành công" });
+  } catch (error) {
+    console.error("AUTH LOGOUT ERROR:", error.message);
+    return res.status(503).json({
+      success: false,
+      message: "Không thể thu hồi phiên đăng nhập lúc này. Vui lòng thử lại.",
+    });
+  }
+});
+
 
 
 // =========================
@@ -729,6 +813,7 @@ router.put(
           10
         );
 
+      await revokeUserSessions(user._id, req.app.get("io"));
       await user.save();
 
       res.json({

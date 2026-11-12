@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC12 — Theo dõi đơn hàng của tôi" {
+    usecase "UC12.1 — Xem danh sách đơn hàng của tôi" as X1
+    usecase "UC12.2 — Xem chi tiết và trạng thái đơn" as X2
+    usecase "UC12.3 — Nhận cập nhật đơn hàng\n theo thời gian thực" as X3
+  }
+}
+KH -- X1
+KH -- X2
+KH -- X3
+@enduml

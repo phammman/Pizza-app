@@ -1,0 +1,144 @@
+.swal2-container {
+  padding: 18px !important;
+  backdrop-filter: blur(5px);
+}
+
+.swal2-backdrop-show {
+  background: rgba(18, 28, 45, 0.48) !important;
+}
+
+.manax-modal-popup {
+  width: min(440px, calc(100vw - 32px)) !important;
+  padding: 30px 28px 24px !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.2) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+.manax-modal-show {
+  animation: manax-modal-enter 220ms ease-out both;
+}
+
+.manax-modal-hide {
+  animation: manax-modal-exit 140ms ease-in both;
+}
+
+.manax-modal-popup .manax-modal-icon {
+  margin: 0 auto 16px !important;
+  border-width: 3px !important;
+}
+
+.manax-modal-popup .manax-modal-title {
+  margin: 0 !important;
+  color: #1d2939 !important;
+  font-size: 21px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+}
+
+.manax-modal-popup .manax-modal-message {
+  margin: 10px 0 0 !important;
+  color: #667085 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere;
+}
+
+.manax-modal-popup .manax-modal-actions {
+  gap: 10px !important;
+  margin: 24px 0 0 !important;
+}
+
+.manax-modal-popup .manax-modal-confirm,
+.manax-modal-popup .manax-modal-cancel {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.manax-modal-popup .manax-modal-confirm {
+  background: #e85d4a;
+  color: #fff;
+}
+
+.manax-modal-popup .manax-modal-confirm:hover {
+  background: #d94d3b;
+}
+
+.manax-modal-popup .manax-modal-cancel {
+  background: #f1f3f6;
+  color: #475467;
+}
+
+.manax-modal-popup .manax-modal-cancel:hover {
+  background: #e5e9ef;
+}
+
+.manax-modal-popup .manax-modal-confirm:active,
+.manax-modal-popup .manax-modal-cancel:active {
+  transform: translateY(1px);
+}
+
+.manax-modal-popup .manax-modal-confirm:focus-visible,
+.manax-modal-popup .manax-modal-cancel:focus-visible {
+  outline: 3px solid rgba(232, 93, 74, 0.25);
+  outline-offset: 2px;
+}
+
+.manax-modal-popup .manax-modal-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  color: #1d2939;
+  font-family: inherit;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.manax-modal-popup .manax-modal-input:focus {
+  border-color: #e85d4a;
+  outline: 3px solid rgba(232, 93, 74, 0.15);
+  box-shadow: none;
+}
+
+@keyframes manax-modal-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes manax-modal-exit {
+  to { opacity: 0; transform: translateY(5px) scale(0.99); }
+}
+
+@media (max-width: 480px) {
+  .manax-modal-popup {
+    padding: 26px 20px 20px !important;
+    border-radius: 18px !important;
+  }
+
+  .manax-modal-popup .manax-modal-title {
+    font-size: 19px !important;
+  }
+
+  .manax-modal-popup .manax-modal-message {
+    font-size: 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manax-modal-show,
+  .manax-modal-hide {
+    animation-duration: 1ms;
+  }
+}

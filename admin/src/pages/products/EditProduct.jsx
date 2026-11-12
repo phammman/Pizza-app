@@ -4,6 +4,7 @@ import api from "../../services/api";
 import "../../style/products.css";
 import { CameraOutlined } from "@ant-design/icons";
 import {toast} from "react-toastify";
+import { confirmAction } from "../../services/notifications";
 
 export default function EditProduct() {
   const navigate = useNavigate();
@@ -138,7 +139,11 @@ export default function EditProduct() {
   // DELETE PRODUCT
   // =========================
   const handleDelete = async () => {
-    const confirmDelete = window.confirm(`Bạn có chắc muốn xóa "${productName}" không?`);
+    const confirmDelete = await confirmAction({
+      title: "Xóa sản phẩm?",
+      message: `Bạn có chắc muốn xóa "${productName}" không?`,
+      confirmText: "Xóa sản phẩm",
+    });
     if (!confirmDelete) return;
 
     try {

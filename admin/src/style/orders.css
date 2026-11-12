@@ -579,6 +579,151 @@
   }
 }
 
+.orders-date-filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.orders-date-filter label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #647084;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.orders-date-filter input {
+  height: 42px;
+  min-width: 145px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+}
+
+.orders-date-filter input:focus {
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+}
+
+.orders-date-reset {
+  height: 42px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #dc4c3e;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .orders-date-filter {
+    flex-wrap: wrap;
+  }
+
+  .orders-date-filter label {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .orders-date-filter input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.table-toolbar {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 0.9fr)
+    minmax(130px, 0.7fr)
+    minmax(130px, 0.7fr)
+    minmax(220px, 1.25fr);
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.toolbar-left,
+.toolbar-right,
+.orders-date-filter {
+  display: contents;
+}
+
+.orders-toolbar-field,
+.orders-date-filter label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  color: #647084;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.orders-toolbar-field > span,
+.orders-date-filter label > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 15px;
+  white-space: nowrap;
+}
+
+.orders-toolbar-field select,
+.orders-toolbar-field input,
+.orders-date-filter input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #334155;
+  font-size: 12px;
+}
+
+.orders-toolbar-field input::placeholder {
+  color: #98a2b3;
+}
+
+.orders-toolbar-field select:focus,
+.orders-toolbar-field input:focus,
+.orders-date-filter input:focus {
+  border-color: #9aa8bc;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.14);
+}
+
+.orders-date-reset {
+  height: auto;
+  padding: 0;
+  color: #dc4c3e;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .table-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .table-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
 
 
 
@@ -837,4 +982,3 @@
   }
 
 }
-

@@ -1,0 +1,15 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC28 — Mua lại đơn hàng" {
+    usecase "UC28.1 — Thêm lại sản phẩm từ đơn cũ vào giỏ" as X1
+  }
+}
+KH -- X1
+@enduml

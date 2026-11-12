@@ -5,9 +5,9 @@ import api from "../../services/api";
 
 import "../../style/products.css";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import { getRole, canEditCatalog } from "../../untils/auth";
 import useRealtimeRefresh from "../../hooks/useRealtimeRefresh";
+import { confirmAction } from "../../services/notifications";
 
 import {
   FaPlus,
@@ -126,30 +126,14 @@ export default function Products() {
   e.stopPropagation();
 
   // ===== CONFIRM DELETE =====
-  const result = await Swal.fire({
-
+  const confirmed = await confirmAction({
     title: "Xóa sản phẩm?",
-
-    text: "Sản phẩm sẽ bị xóa vĩnh viễn!",
-
-    icon: "warning",
-
-    showCancelButton: true,
-
-    confirmButtonColor: "#e53935",
-
-    cancelButtonColor: "#6b7280",
-
-    confirmButtonText: "Xóa",
-
-    cancelButtonText: "Hủy",
-
-    reverseButtons: true,
-
+    message: "Sản phẩm sẽ bị xóa vĩnh viễn!",
+    confirmText: "Xóa sản phẩm",
   });
 
   // nếu bấm hủy
-  if (!result.isConfirmed) return;
+  if (!confirmed) return;
 
   try {
 

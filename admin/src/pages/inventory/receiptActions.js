@@ -1,22 +1,18 @@
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import api from "../../services/api";
 import { errMsg } from "./inventoryUtils";
+import { confirmAction, promptText } from "../../services/notifications";
 
 // Xác nhận nhập kho 1 phiếu. Trả về true nếu dữ liệu có thể đã thay đổi (cần tải lại).
 export async function confirmReceiptFlow(receipt, itemCount) {
-  const r = await Swal.fire({
+  const confirmed = await confirmAction({
     title: `Xác nhận nhập kho ${receipt.code}?`,
-    html: `Tồn kho của <b>${itemCount ?? receipt.itemCount ?? receipt.items?.length ?? ""} nguyên liệu</b> sẽ được cộng ngay.<br/>Phiếu đã nhập kho <b>không thể sửa hoặc hủy</b>.`,
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#16a34a",
-    cancelButtonColor: "#6b7280",
-    confirmButtonText: "Xác nhận nhập kho",
-    cancelButtonText: "Quay lại",
-    reverseButtons: true,
+    message: `Tồn kho của ${itemCount ?? receipt.itemCount ?? receipt.items?.length ?? ""} nguyên liệu sẽ được cộng ngay. Phiếu đã nhập kho không thể sửa hoặc hủy.`,
+    type: "question",
+    confirmText: "Xác nhận nhập kho",
+    cancelText: "Quay lại",
   });
-  if (!r.isConfirmed) return false;
+  if (!confirmed) return false;
 
   try {
     const res = await api.post(`/stock-receipts/${receipt._id}/confirm`);
@@ -29,23 +25,17 @@ export async function confirmReceiptFlow(receipt, itemCount) {
 
 // Hủy phiếu nháp (không ảnh hưởng tồn kho)
 export async function cancelReceiptFlow(receipt) {
-  const r = await Swal.fire({
+  const result = await promptText({
     title: `Hủy phiếu ${receipt.code}?`,
-    input: "text",
     inputLabel: "Lý do hủy (không bắt buộc)",
-    inputAttributes: { maxlength: 300 },
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#e53935",
-    cancelButtonColor: "#6b7280",
-    confirmButtonText: "Hủy phiếu",
-    cancelButtonText: "Quay lại",
-    reverseButtons: true,
+    type: "warning",
+    confirmText: "Hủy phiếu",
+    cancelText: "Quay lại",
   });
-  if (!r.isConfirmed) return false;
+  if (!result.isConfirmed) return false;
 
   try {
-    const res = await api.post(`/stock-receipts/${receipt._id}/cancel`, { reason: r.value || "" });
+    const res = await api.post(`/stock-receipts/${receipt._id}/cancel`, { reason: result.value });
     toast.success(res.data.message);
   } catch (e) {
     toast.error(errMsg(e, "Không thể hủy phiếu"));

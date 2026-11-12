@@ -43,6 +43,21 @@ const orderSchema = new mongoose.Schema(
       required: true,
     },
 
+    checkoutIdempotencyKey: {
+      type: String,
+      default: undefined,
+    },
+
+    checkoutRequestHash: {
+      type: String,
+      default: undefined,
+    },
+
+    checkoutCompleted: {
+      type: Boolean,
+      default: false,
+    },
+
     items: {
       type: [orderItemSchema],
       default: [],
@@ -195,6 +210,16 @@ const orderSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+  },
+);
+
+orderSchema.index(
+  { user: 1, checkoutIdempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      checkoutIdempotencyKey: { $type: "string" },
+    },
   },
 );
 

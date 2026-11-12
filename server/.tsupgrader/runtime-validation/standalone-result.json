@@ -1,0 +1,74 @@
+{
+  "planHash": "8387b0ede42998c7315ce4f8ed27fb90eb777d387a86b7a63cfbd39f5729dfb9",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-10-25T10:20:34.0528121Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "auth-source-syntax",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 959
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E server@1.0.0 test:auth\r\n\u003E node --test test/authMiddleware.test.js\r\n\r\nTAP version 13\r\n# Subtest: verifyToken uses the current database role rather than the JWT role\r\nok 1 - verifyToken uses the current database role rather than the JWT role\r\n  ---\r\n  duration_ms: 11.8938\r\n  ...\r\n# Subtest: verifyToken rejects inactive accounts\r\nok 2 - verifyToken rejects inactive accounts\r\n  ---\r\n  duration_ms: 4.2913\r\n  ...\r\n# Subtest: verifyToken rejects a revoked session\r\nok 3 - verifyToken rejects a revoked session\r\n  ---\r\n  duration_ms: 3.0676\r\n  ...\r\n# Subtest: login creates a session and returns a JWT tied to it\r\nok 4 - login creates a session and returns a JWT tied to it\r\n  ---\r\n  duration_ms: 146.5036\r\n  ...\r\n# Subtest: logout revokes the session and blocks later protected API requests\r\nok 5 - logout revokes the session and blocks later protected API requests\r\n  ---\r\n  duration_ms: 33.5332\r\n  ...\r\n# Subtest: role checks allow only Admin, Manager, and Staff for staff-only operations\r\nok 6 - role checks allow only Admin, Manager, and Staff for staff-only operations\r\n  ---\r\n  duration_ms: 0.8568\r\n  ...\r\n1..6\r\n# tests 6\r\n# suites 0\r\n# pass 6\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 2762.4039\r\n",
+        "durationMs": 4700,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "auth-source-syntax",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "args": [
+          "--check",
+          "src/routes/authRoute.js"
+        ],
+        "cwd": "C:\\Users\\LapX T480s\\PizzaApp\\server",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "test:auth"
+        ],
+        "cwd": "C:\\Users\\LapX T480s\\PizzaApp\\server",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

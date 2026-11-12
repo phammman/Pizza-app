@@ -4,6 +4,7 @@ import {
 } from "react";
 
 import api from "../services/api";
+import { logout } from "../services/auth";
 
 import {
   FaUserCircle,
@@ -24,7 +25,6 @@ import {
 
 import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
-import { syncSocketAuth } from "../services/socket";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -263,13 +263,14 @@ export default function Profile() {
           <button
             className="profile-nav-item profile-logout"
             type="button"
-            onClick={() => {
-              localStorage.removeItem("token");
-              localStorage.removeItem("user");
-              syncSocketAuth();
-              window.dispatchEvent(new Event("auth-changed"));
-              toast.success("Đăng xuất thành công");
-              navigate("/");
+            onClick={async () => {
+              try {
+                await logout();
+                toast.success("Đăng xuất thành công");
+                navigate("/");
+              } catch (error) {
+                toast.error(error.response?.data?.message || "Không thể đăng xuất. Vui lòng thử lại.");
+              }
             }}
           >
             <FaSignOutAlt aria-hidden="true" />

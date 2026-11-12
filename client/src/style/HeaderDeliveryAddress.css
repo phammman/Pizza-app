@@ -1,0 +1,275 @@
+.header-address-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(19, 34, 39, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.delivery-btn .delivery-text {
+  max-width: 180px;
+  min-width: 0;
+  text-align: left;
+}
+
+.delivery-btn .delivery-text > span {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.header-address-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 680px);
+  max-height: calc(100vh - 36px);
+  overflow: hidden;
+  border: 1px solid #e5eee9;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(22, 43, 48, 0.22);
+}
+
+.header-address-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #eaf0ed;
+}
+
+.header-address-heading > span {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf7f0;
+  color: #10975a;
+}
+
+.header-address-heading h2 {
+  margin: 0;
+  color: #263b4b;
+  font-size: 18px;
+}
+
+.header-address-heading p {
+  margin: 4px 0 0;
+  color: #8191a0;
+  font-size: 11px;
+}
+
+.header-address-heading > button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  margin-left: auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #81919e;
+  cursor: pointer;
+}
+
+.header-address-toolbar,
+.header-address-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+.header-address-toolbar {
+  color: #304657;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.header-address-toolbar button,
+.header-address-footer button,
+.header-address-login a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #bfe3cf;
+  border-radius: 8px;
+  background: #f5fbf7;
+  color: #0b8750;
+  font: 600 12px 'Be Vietnam Pro', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 80px;
+  overflow-y: auto;
+  padding: 4px 18px 14px;
+}
+
+.header-address-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e3ebe7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.header-address-card.selected {
+  border-color: #9dd6b5;
+  background: #f5fbf7;
+}
+
+.header-address-card.invalid {
+  border-color: #ead7d5;
+  background: #fffaf9;
+}
+
+.header-address-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.header-address-choice > input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 3px 0 0;
+  accent-color: #10975a;
+}
+
+.header-address-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #657989;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.header-address-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #304657;
+  font-size: 12px;
+}
+
+.header-address-title small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #eaf7f0;
+  color: #128451;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.header-address-copy > .header-address-invalid {
+  color: #bd4a43;
+  font-weight: 600;
+}
+
+.header-address-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.header-address-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #637988;
+  font: 500 10px 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+}
+
+.header-address-actions button:hover {
+  border-color: #dce9e2;
+  background: #f2f8f4;
+  color: #087c48;
+}
+
+.header-address-actions button:last-child:hover {
+  border-color: #f1d5d2;
+  background: #fff5f4;
+  color: #c94740;
+}
+
+.header-address-footer {
+  justify-content: flex-end;
+  border-top: 1px solid #eaf0ed;
+}
+
+.header-address-footer .header-address-confirm {
+  background: #10975a;
+  color: #fff;
+}
+
+.header-address-message,
+.header-address-login {
+  padding: 12px 18px;
+  color: #748694;
+  font-size: 12px;
+}
+
+.header-address-login {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-address-login p {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .header-address-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-address-actions {
+    align-self: flex-end;
+  }
+}

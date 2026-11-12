@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import { FaPlus, FaTrash, FaCopy } from "react-icons/fa";
 import api from "../../services/api";
 import Modal from "./Modal";
 import {
   compatibleUnits, convertQty, errMsg, fmtMoney, fmtQty, fmtQtyPrecise, sizeLabel,
 } from "./inventoryUtils";
+import { confirmAction } from "../../services/notifications";
 
 let seq = 0;
 const blankLine = () => ({ key: ++seq, ingredient: "", quantity: "", unit: "" });
@@ -219,18 +219,12 @@ export default function RecipeEditorModal({ productId, initialSize, canManage, o
   };
 
   const removeRecipe = async () => {
-    const r = await Swal.fire({
+    const confirmed = await confirmAction({
       title: `Xóa định mức ${sizeLabel(variant.size)}?`,
-      text: "Sản phẩm này sẽ không còn bị trừ nguyên liệu khi bán. Lịch sử tiêu hao đã ghi không bị ảnh hưởng.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#e53935",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Xóa định mức",
-      cancelButtonText: "Hủy",
-      reverseButtons: true,
+      message: "Sản phẩm này sẽ không còn bị trừ nguyên liệu khi bán. Lịch sử tiêu hao đã ghi không bị ảnh hưởng.",
+      confirmText: "Xóa định mức",
     });
-    if (!r.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
       await api.delete(`/recipes/product/${productId}${variant.size ? `?size=${variant.size}` : ""}`);

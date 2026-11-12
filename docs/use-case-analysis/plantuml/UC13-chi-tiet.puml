@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC13 — Hủy đơn hàng của tôi" {
+    usecase "UC13.1 — Gửi yêu cầu hủy đơn" as X1
+    usecase "UC13.2 — Nhập lý do hủy" as X2
+  }
+}
+KH -- X1
+KH -- X2
+@enduml

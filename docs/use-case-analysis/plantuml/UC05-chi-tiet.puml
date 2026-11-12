@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC05 — Xem hồ sơ và đổi mật khẩu cá nhân" {
+    usecase "UC05.1 — Xem hồ sơ cá nhân" as X1
+    usecase "UC05.2 — Đổi mật khẩu cá nhân" as X2
+  }
+}
+KH -- X1
+KH -- X2
+@enduml

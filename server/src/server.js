@@ -6,6 +6,8 @@ const http = require("http");
 const jwt = require("jsonwebtoken");
 const { Server } = require("socket.io");
 const User = require("./models/userModel");
+const Order = require("./models/orderModel");
+const AuthSession = require("./models/authSessionModel");
 
 const server = http.createServer(app);
 const allowedOrigins = [
@@ -42,11 +44,23 @@ io.use(async (socket, next) => {
     const account = await User.findById(claims.id)
       .select("role isActive")
       .lean();
-    if (!account || account.isActive === false) {
+    const session = claims.jti
+      ? await AuthSession.findOne({
+          user: claims.id,
+          jti: claims.jti,
+          revokedAt: null,
+          expiresAt: { $gt: new Date() },
+        }).lean()
+      : null;
+    if (!account || account.isActive === false || !session) {
       return next(new Error("Tài khoản socket không còn hoạt động"));
     }
 
-    socket.data.user = { id: claims.id, role: account.role };
+    socket.data.user = {
+      id: claims.id,
+      role: account.role,
+      sessionId: claims.jti,
+    };
     return next();
   } catch (error) {
     return next(new Error("Token socket không hợp lệ"));
@@ -58,6 +72,7 @@ io.on("connection", (socket) => {
 
   if (user) {
     socket.join(`user_${user.id}`);
+    socket.join(`session_${user.sessionId}`);
     if (["admin", "manager", "staff"].includes(user.role)) {
       socket.join("staff");
     }
@@ -72,8 +87,14 @@ app.set("io", io);
 
 const PORT = process.env.PORT || 5000;
 
-connectDB().then(() => {
-  server.listen(PORT, () => {
-    console.log(`Server đang chạy tại http://localhost:${PORT}`);
+connectDB()
+  .then(() => Promise.all([Order.createIndexes(), AuthSession.createIndexes()]))
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(`Server đang chạy tại http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error(`Không thể khởi động server: ${error.message}`);
+    process.exit(1);
   });
-});

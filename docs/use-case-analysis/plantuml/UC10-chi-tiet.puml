@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Dịch vụ Photon Geocoding" as PHOTON
+actor "Cổng thanh toán MoMo" as MOMO
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC10 — Đặt hàng trực tuyến" {
+    usecase "UC10.1 — Gửi yêu cầu đặt hàng trực tuyến" as X1
+    usecase "UC10.2 — Tính phí giao hàng trong checkout" as X2
+    usecase "UC10.3 — Tạo đơn trực tuyến" as X3
+    usecase "UC10.4 — Thanh toán MoMo cho đơn trực tuyến" as X4
+  }
+}
+KH -- X1
+KH -- X2
+PHOTON -- X2
+KH -- X3
+KH -- X4
+MOMO -- X4
+X3 ..> X2 : <<include>>
+X4 ..> X1 : <<extend>>\n[khi chọn MoMo]
+@enduml

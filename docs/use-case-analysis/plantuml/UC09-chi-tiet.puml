@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Khách hàng" as KH
+actor "Dịch vụ Photon Geocoding" as PHOTON
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC09 — Tính phí giao hàng" {
+    usecase "UC09.1 — Tra cứu hoặc chuẩn hóa địa chỉ giao hàng" as X1
+    usecase "UC09.2 — Tính báo giá giao hàng" as X2
+  }
+}
+KH -- X1
+PHOTON -- X1
+KH -- X2
+PHOTON -- X2
+@enduml

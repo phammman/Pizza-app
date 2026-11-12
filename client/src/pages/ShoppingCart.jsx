@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
+import { confirmAction } from "../services/notifications";
 import { getProductPriceInfo } from "../untils/promotion";
 import "../style/ShoppingCart.css";
 import useRealtimeRefresh from "../hooks/useRealtimeRefresh";
@@ -27,6 +28,13 @@ export default function ShoppingCart() {
 
   const [selectedItems, setSelectedItems] = useState([]);
   const hasInitializedSelection = useRef(false);
+  const [deliveryAddressId, setDeliveryAddressId] = useState(
+    () => localStorage.getItem("selectedDeliveryAddressId") || "",
+  );
+  const [deliveryConfigured, setDeliveryConfigured] = useState(null);
+  const [deliveryQuote, setDeliveryQuote] = useState(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState("");
 
   // =================================
   // GET PRICE BY SIZE
@@ -105,6 +113,93 @@ export default function ShoppingCart() {
     fetchCart();
 
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadDeliverySettings = async () => {
+      try {
+        const [addressResponse, settingsResponse] = await Promise.all([
+          api.get("/addresses"),
+          api.get("/delivery/settings"),
+        ]);
+        if (!active) return;
+
+        const addresses = (addressResponse.data.data || [])
+          .filter((address) => address.isVietnamVerified !== false);
+        const savedId = localStorage.getItem("selectedDeliveryAddressId") || "";
+        const selectedAddress = addresses.find((address) => address._id === savedId)
+          || addresses.find((address) => address.isDefault)
+          || addresses[0];
+        const nextAddressId = selectedAddress?._id || "";
+        setDeliveryAddressId(nextAddressId);
+        if (nextAddressId) {
+          localStorage.setItem("selectedDeliveryAddressId", nextAddressId);
+        } else {
+          localStorage.removeItem("selectedDeliveryAddressId");
+        }
+        setDeliveryConfigured(Boolean(settingsResponse.data.configured));
+        if (!settingsResponse.data.configured) {
+          setQuoteError("Nhà hàng chưa cấu hình vị trí và phí giao hàng.");
+        }
+      } catch (error) {
+        if (!active) return;
+        setDeliveryConfigured(false);
+        setQuoteError(error.response?.data?.message || "Không thể tải thông tin phí giao hàng.");
+      }
+    };
+
+    const handleAddressChange = () => {
+      setDeliveryAddressId(localStorage.getItem("selectedDeliveryAddressId") || "");
+    };
+
+    loadDeliverySettings();
+    window.addEventListener("delivery-address-changed", handleAddressChange);
+    return () => {
+      active = false;
+      window.removeEventListener("delivery-address-changed", handleAddressChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return undefined;
+      if (!deliveryAddressId) {
+        setDeliveryQuote(null);
+        setQuoteLoading(false);
+        if (deliveryConfigured) {
+          setQuoteError("Chọn địa chỉ giao hàng để tính phí.");
+        }
+        return undefined;
+      }
+      if (deliveryConfigured !== true) return undefined;
+
+      setQuoteLoading(true);
+      setDeliveryQuote(null);
+      setQuoteError("");
+      return api.post("/delivery/quote", { addressId: deliveryAddressId })
+        .then((response) => {
+          if (active) {
+            setDeliveryQuote({
+              ...response.data.data,
+              addressId: deliveryAddressId,
+            });
+          }
+        })
+        .catch((error) => {
+          if (active) {
+            setQuoteError(error.response?.data?.message || "Không thể tính phí giao hàng.");
+          }
+        })
+        .finally(() => {
+          if (active) setQuoteLoading(false);
+        });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [deliveryAddressId, deliveryConfigured]);
 
   // =================================
   // CHECKBOX
@@ -249,7 +344,11 @@ export default function ShoppingCart() {
   // =================================
   const handleClearAll = async () => {
     if (cart.length === 0) return;
-    if (!window.confirm("Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?")) return;
+    if (!(await confirmAction({
+      title: "Xóa toàn bộ giỏ hàng?",
+      message: "Tất cả sản phẩm trong giỏ sẽ bị xóa.",
+      confirmText: "Xóa giỏ hàng",
+    }))) return;
 
     try {
       const token = localStorage.getItem("token");
@@ -290,10 +389,15 @@ export default function ShoppingCart() {
 
   const discount = Math.max(0, originalSubtotal - subtotal);
 
-  const isFreeShip = subtotal >= 200000;
-  const shippingFee = selectedCart.length === 0 ? 0 : isFreeShip ? 0 : 25000;
-
-  const totalPayment = subtotal > 0 ? subtotal + shippingFee : 0;
+  const currentDeliveryQuote = deliveryQuote?.addressId === deliveryAddressId
+    ? deliveryQuote
+    : null;
+  const shippingFee = selectedCart.length === 0 ? 0 : currentDeliveryQuote?.deliveryFee;
+  const totalPayment = selectedCart.length === 0
+    ? 0
+    : currentDeliveryQuote
+      ? subtotal + currentDeliveryQuote.deliveryFee
+      : null;
 
   const handleCheckout = () => {
     if (selectedCart.length === 0) {
@@ -451,19 +555,17 @@ export default function ShoppingCart() {
               </div>
 
               {/* BANNER ƯU ĐÃI MIỄN PHÍ VẬN CHUYỂN */}
-              <div className="cart-free-ship-banner">
+              <div className="cart-free-ship-banner" role="status">
                 <div className="cart-free-ship-left">
                   <Tag className="cart-free-ship-tag-icon" />
                   <div className="cart-free-ship-text">
-                    <h4>
-                      {isFreeShip
-                        ? "Bạn đang được miễn phí giao hàng!"
-                        : "Mua thêm để được miễn phí giao hàng!"}
-                    </h4>
+                    <h4>Phí giao hàng theo địa chỉ</h4>
                     <p>
-                      {isFreeShip
-                        ? "Với đơn hàng từ 200.000đ"
-                        : `Thêm ${(200000 - subtotal).toLocaleString("vi-VN")}đ nữa để được miễn phí giao hàng`}
+                      {quoteLoading
+                        ? "Đang tính phí giao hàng..."
+                        : currentDeliveryQuote
+                          ? `Khoảng cách ${currentDeliveryQuote.distanceKm} km`
+                          : quoteError || "Chọn địa chỉ giao hàng ở bước thanh toán để xem phí."}
                     </p>
                   </div>
                 </div>
@@ -498,9 +600,11 @@ export default function ShoppingCart() {
               <span>
                 {selectedCart.length === 0
                   ? "0đ"
-                  : shippingFee === 0
-                  ? "0đ (Miễn phí)"
-                  : `${shippingFee.toLocaleString("vi-VN")}đ`}
+                  : quoteLoading
+                    ? "Đang tính..."
+                    : Number.isFinite(shippingFee)
+                      ? `${shippingFee.toLocaleString("vi-VN")}đ`
+                      : quoteError || "Chưa có địa chỉ"}
               </span>
             </div>
           </div>
@@ -510,7 +614,7 @@ export default function ShoppingCart() {
           <div className="cart-summary-total-row">
             <span className="cart-summary-total-label">Tổng thanh toán</span>
             <span className="cart-summary-total-amount">
-              {totalPayment.toLocaleString("vi-VN")}đ
+              {totalPayment === null ? "Chưa xác định" : `${totalPayment.toLocaleString("vi-VN")}đ`}
             </span>
           </div>
 

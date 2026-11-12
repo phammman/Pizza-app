@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+actor "Nhân viên" as NV
+actor "Quản lý" as QL
+actor "Admin" as AD
+
+rectangle "Hệ thống quản lý và bán hàng Manax" {
+  package "UC14 — Xử lý đơn hàng cửa hàng" {
+    usecase "UC14.1 — Xem danh sách đơn cửa hàng" as X1
+    usecase "UC14.2 — Xem chi tiết đơn hàng" as X2
+    usecase "UC14.3 — Cập nhật trạng thái đơn" as X3
+    usecase "UC14.4 — Nhận cập nhật đơn thời gian thực" as X4
+  }
+}
+NV -- X1
+QL -- X1
+AD -- X1
+NV -- X2
+QL -- X2
+AD -- X2
+NV -- X3
+QL -- X3
+AD -- X3
+NV -- X4
+QL -- X4
+AD -- X4
+@enduml

@@ -9,6 +9,7 @@ import { syncSocketAuth } from "../services/socket";
 import { ROLE_LABEL } from "../untils/auth";
 
 export default function AdminLayout() {
+  const clientLoginUrl = `${import.meta.env.VITE_CLIENT_URL || "http://localhost:5173"}/login`;
 
   const [showModal, setShowModal] = useState(false);
   const [adminName, setAdminName] = useState("");
@@ -18,31 +19,13 @@ export default function AdminLayout() {
 
   useEffect(() => {
 
-    const params = new URLSearchParams(window.location.search);
-    const tokenFromUrl = params.get("token");
-    const userFromUrl = params.get("user");
-
-    if (tokenFromUrl) {
-      localStorage.setItem("token", tokenFromUrl);
-    }
-
-    if (userFromUrl) {
-      const user = JSON.parse(decodeURIComponent(userFromUrl));
-      localStorage.setItem("user", JSON.stringify(user));
-      setRole(user.role);
-    }
-
-    if (tokenFromUrl || userFromUrl) {
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-
     // Fetch từ API để lấy name/role mới nhất từ DB
     const fetchMe = async () => {
       try {
         const token = localStorage.getItem("token");
 
         if (!token) {
-          window.location.href = "http://localhost:5173/login";
+          window.location.href = clientLoginUrl;
           return;
         }
 
@@ -56,7 +39,7 @@ export default function AdminLayout() {
           localStorage.removeItem("token");
           localStorage.removeItem("user");
           syncSocketAuth();
-          window.location.href = "http://localhost:5173/login";
+          window.location.href = clientLoginUrl;
           return;
         }
 
@@ -64,7 +47,12 @@ export default function AdminLayout() {
         setAdminName(user.name || "");
         setRole(user.role);
       } catch (error) {
-        if (error.response?.status !== 401) {
+        if (error.response?.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          syncSocketAuth();
+          window.location.href = clientLoginUrl;
+        } else {
           const user = JSON.parse(localStorage.getItem("user") || "{}");
           setAdminName(user?.name || "");
         }
@@ -73,7 +61,7 @@ export default function AdminLayout() {
 
     fetchMe();
 
-  }, []);
+  }, [clientLoginUrl]);
 
   const fullMenu = [
     { icon: <FaHome />, label: "Trang chủ", path: "/" },

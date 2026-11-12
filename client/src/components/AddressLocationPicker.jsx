@@ -7,7 +7,8 @@ import markerShadowUrl from "leaflet/dist/images/marker-shadow.png";
 import { FaCrosshairs, FaMapMarkerAlt, FaSearch } from "react-icons/fa";
 import api from "../services/api";
 import "leaflet/dist/leaflet.css";
-import "./AddressLocationPicker.css";
+// import "./AddressLocationPicker.css";
+import "../style/AddressLocationPicker.css";
 
 const HANOI_CENTER = [21.0285, 105.8542];
 const hasCoordinates = (value) =>
