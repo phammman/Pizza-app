@@ -44,6 +44,7 @@ function Pos() {
   const { tabs, activeTab, setTabs, search} = useOutletContext();
 
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   const [selectedCategory, setSelectedCategory] =
     useState("");
@@ -251,14 +252,27 @@ function Pos() {
 
   };
 
+  const fetchCategories = async () => {
+    try {
+      const response = await api.get("/categories");
+      setCategories(response.data.data || []);
+    } catch (error) {
+      console.error("Không thể tải danh mục cho POS:", error);
+      toast.error(error.response?.data?.message || "Không thể tải danh mục");
+    }
+  };
+
   const handleReconnect = () => fetchProducts();
 
   fetchProducts();
+  fetchCategories();
   socket.on("catalog:changed", fetchProducts);
+  socket.on("catalog:changed", fetchCategories);
   window.addEventListener("realtime:resync", handleReconnect);
 
   return () => {
     socket.off("catalog:changed", fetchProducts);
+    socket.off("catalog:changed", fetchCategories);
     window.removeEventListener("realtime:resync", handleReconnect);
   };
 }, [search]);
@@ -495,6 +509,7 @@ function Pos() {
 
       <AddPos
         products={filteredProducts}
+        categories={categories}
         selectedCategory={selectedCategory}
         setSelectedCategory={
           setSelectedCategory

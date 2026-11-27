@@ -5,6 +5,7 @@ import '../../style/pos.css';
 
 export default function AddPos({
   products,
+  categories,
   selectedCategory,
   setSelectedCategory,
   onAddProduct,
@@ -14,30 +15,19 @@ export default function AddPos({
     return products.filter((p) => p.category?.slug === selectedCategory);
   }, [products, selectedCategory]);
 
-  const categories = [
-    { label: "Tất cả", value: "" },
-    { label: "Pizza", value: "pizza" },
-    { label: "Gà rán vibe", value: "chickenvibe" },
-    { label: "Nui bỏ lò", value: "baked" },
-    { label: "Mì Ý", value: "pasta" },
-    { label: "Khai vị", value: "appetizer" },
-    { label: "Salad", value: "salad" },
-    { label: "Đồ uống", value: "drink" },
-  ];
-
   return (
     <>
       <div className="pos-product-section">
 
         {/* FILTER */}
         <div className="pos-filter">
-          {categories.map((cat) => (
+          {[{ name: "Tất cả", slug: "" }, ...categories].map((cat) => (
             <button
-              key={cat.value}
-              className={selectedCategory === cat.value ? "active" : ""}
-              onClick={() => setSelectedCategory(cat.value)}
+              key={cat.slug || "all"}
+              className={selectedCategory === cat.slug ? "active" : ""}
+              onClick={() => setSelectedCategory(cat.slug)}
             >
-              {cat.label}
+              {cat.name}
             </button>
           ))}
         </div>

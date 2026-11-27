@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng 3-6. Kết quả đo thời gian phản hồi API trên Local</title>
+  <style>
+    @page { size: A4 portrait; margin: 2cm; }
+    body {
+      max-width: 17cm;
+      margin: 24px auto;
+      color: #111;
+      font-family: "Times New Roman", serif;
+      font-size: 13pt;
+      line-height: 1.45;
+    }
+    p { margin: 0 0 8px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid #222;
+      padding: 9px 10px;
+      text-align: center;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+    th { font-weight: 700; }
+    th:nth-child(1) { width: 28%; }
+    th:nth-child(2) { width: 28%; }
+    th:nth-child(3) { width: 18%; }
+    th:nth-child(4) { width: 26%; }
+    td.endpoint { font-family: Consolas, "Courier New", monospace; font-size: 11pt; }
+    td.function { text-align: left; }
+    .caption { margin-top: 10px; text-align: center; font-weight: 700; }
+    .note { margin-top: 12px; font-size: 10.5pt; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <p>Thời gian phản hồi được đo tuần tự trên môi trường Local. Kết quả được tổng hợp trong bảng sau:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>API kiểm thử</th>
+        <th>Chức năng</th>
+        <th>Số lần kiểm thử</th>
+        <th>Thời gian phản hồi trung bình</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="endpoint">POST /api/auth/login</td>
+        <td class="function">Xác thực tài khoản</td>
+        <td>20</td>
+        <td>203,98 ms</td>
+      </tr>
+      <tr>
+        <td class="endpoint">GET /api/products?limit=20</td>
+        <td class="function">Truy xuất danh sách sản phẩm</td>
+        <td>20</td>
+        <td>16,08 ms</td>
+      </tr>
+      <tr>
+        <td class="endpoint">GET /api/cart</td>
+        <td class="function">Truy xuất giỏ hàng</td>
+        <td>20</td>
+        <td>10,19 ms</td>
+      </tr>
+      <tr>
+        <td class="endpoint">GET /api/orders/my-orders</td>
+        <td class="function">Truy xuất đơn hàng của tài khoản</td>
+        <td>20</td>
+        <td>11,12 ms</td>
+      </tr>
+      <tr>
+        <td class="endpoint">GET /api/dashboard/stats</td>
+        <td class="function">Truy xuất dữ liệu thống kê</td>
+        <td>20</td>
+        <td>26,37 ms</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="caption">Bảng 3-6. Kết quả đo thời gian phản hồi của một số API trên môi trường Local</p>
+  <p class="note">
+    Ghi chú: Mỗi API được chạy thử 2 lượt làm nóng, sau đó đo 20 lượt liên tiếp; thời gian tính từ lúc gửi yêu cầu đến khi nhận và đọc xong phản hồi. Backend Node.js và MongoDB chạy cục bộ trên cùng máy. Tài khoản kiểm thử tạm thời cùng các phiên đăng nhập phát sinh đã được xóa sau khi đo. Đây là kết quả đo tuần tự, không đại diện cho kiểm thử tải đồng thời.
+  </p>
+</body>
+</html>

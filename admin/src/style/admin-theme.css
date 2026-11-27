@@ -1,0 +1,616 @@
+.admin-container .content :is(
+  .dashboard-overview,
+  .reports-wrapper,
+  .orders-page,
+  .order-detail-page,
+  .padv-container,
+  .category-page,
+  .inv-container,
+  .staff-page,
+  .permissions-page,
+  .accounts-page,
+  .delivery-settings-page,
+  .emp-add-wrapper,
+  .add-product,
+  .promo-add-page,
+  .promo-edit-page
+) {
+  min-height: 100%;
+  padding: 8px 0 32px;
+  background: transparent;
+  color: #1c2738;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+.admin-container .content :is(
+  .dashboard-overview-header h1,
+  .reports-header h2,
+  .orders-page .padv-title,
+  .detail-header h2,
+  .padv-title h2,
+  .category-header h2,
+  .inv-title h2,
+  .staff-page-header h1,
+  .accounts-header h2,
+  .delivery-settings-header h1,
+  .title-left h2,
+  .emp-add-header h2,
+  .promo-add-header h2,
+  .promo-edit-header h2
+) {
+  color: #182235;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 760;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+}
+
+.admin-container .content :is(
+  .dashboard-overview-header p,
+  .reports-header p,
+  .staff-page-header p,
+  .category-header p,
+  .inv-title > span,
+  .accounts-header p,
+  .delivery-settings-header p
+) {
+  color: #778296;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-container .content :is(
+  .staff-eyebrow,
+  .category-eyebrow,
+  .dashboard-eyebrow,
+  .promo-add-header p,
+  .promo-edit-header p
+) {
+  color: #3974c5;
+}
+
+.admin-container .content :is(
+  .staff-primary-btn,
+  .category-primary-btn,
+  .accounts-primary-btn,
+  .padv-add-btn,
+  .inv-btn.primary,
+  .emp-save,
+  .title-actions .submit,
+  .report-refresh,
+  .delivery-settings-footer button,
+  .promo-add-page .promo-actions .save,
+  .promo-edit-page .promo-actions .save,
+  .category-modal-actions button:last-child
+) {
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 650;
+  box-shadow: 0 3px 8px rgb(37 99 235 / 12%);
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.admin-container .content :is(
+  .staff-primary-btn,
+  .category-primary-btn,
+  .accounts-primary-btn,
+  .padv-add-btn,
+  .inv-btn.primary,
+  .emp-save,
+  .title-actions .submit,
+  .report-refresh,
+  .delivery-settings-footer button,
+  .promo-add-page .promo-actions .save,
+  .promo-edit-page .promo-actions .save,
+  .category-modal-actions button:last-child
+):hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(37 99 235 / 18%);
+  transform: translateY(-1px);
+}
+
+.admin-container .content :is(
+  .staff-primary-btn,
+  .category-primary-btn,
+  .accounts-primary-btn,
+  .padv-add-btn,
+  .inv-btn.primary,
+  .emp-save,
+  .title-actions .submit,
+  .report-refresh,
+  .delivery-settings-footer button,
+  .promo-add-page .promo-actions .save,
+  .promo-edit-page .promo-actions .save,
+  .category-modal-actions button:last-child
+):disabled {
+  cursor: wait;
+  opacity: .65;
+  transform: none;
+}
+
+.admin-container .content :is(
+  .staff-summary-card,
+  .permissions-overview,
+  .permissions-role-card,
+  .category-summary,
+  .category-list-card,
+  .inv-kpi,
+  .inv-card,
+  .stat-card,
+  .detail-card,
+  .report-stat-card,
+  .report-panel,
+  .staff-list-card,
+  .accounts-table-wrap,
+  .orders-table-wrapper,
+  .padv-table-wrap,
+  .category-modal,
+  .account-modal,
+  .inv-modal,
+  .emp-add-form,
+  .form-left,
+  .form-right,
+  .promo-add-form,
+  .promo-edit-form,
+  .delivery-settings-section
+) {
+  border: 1px solid #e7edf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(27 39 61 / 4%);
+}
+
+.admin-container .content :is(
+  .stat-card,
+  .inv-kpi
+) {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 104px;
+  padding: 18px;
+}
+
+.admin-container .content .stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-container .content :is(.stat-icon.total, .inv-kpi-icon.blue) {
+  background: #eff6ff;
+  color: #3974c5;
+}
+
+.admin-container .content :is(.category-summary-icon, .category-name-icon) {
+  background: #eff6ff;
+  color: #3974c5;
+}
+
+.admin-container .content :is(.staff-summary-icon, .permissions-info-icon) {
+  background: #eff6ff;
+  color: #3974c5;
+}
+
+.admin-container .content .staff-eyebrow,
+.admin-container .content .category-eyebrow {
+  letter-spacing: .12em;
+}
+
+.admin-container .content :is(
+  .padv-filter,
+  .table-toolbar,
+  .report-filters,
+  .category-list-toolbar,
+  .staff-list-toolbar,
+  .inv-filter
+) {
+  gap: 14px;
+}
+
+.admin-container .content :is(
+  .padv-search-box input,
+  .padv-filter select,
+  .toolbar-left select,
+  .toolbar-right input,
+  .orders-date-filter input,
+  .report-filters select,
+  .report-filters input,
+  .category-search input,
+  .staff-search input,
+  .accounts-search input,
+  .inv-search input,
+  .inv-filter select,
+  .inv-date input,
+  .form input,
+  .form select,
+  .form textarea,
+  .emp-left input,
+  .emp-left select,
+  .emp-right input,
+  .promo-add-page .promo-field input,
+  .promo-add-page .promo-field select,
+  .promo-edit-page .promo-field input,
+  .promo-edit-page .promo-field select,
+  .inv-field input,
+  .inv-field select,
+  .inv-field textarea,
+  .category-form-field input,
+  .account-modal input,
+  .account-modal select,
+  .delivery-settings-page input
+) {
+  min-height: 40px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #344054;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.admin-container .content :is(
+  .padv-search-box input,
+  .padv-filter select,
+  .toolbar-left select,
+  .toolbar-right input,
+  .orders-date-filter input,
+  .report-filters select,
+  .report-filters input,
+  .category-search input,
+  .staff-search input,
+  .accounts-search input,
+  .inv-search input,
+  .inv-filter select,
+  .inv-date input,
+  .form input,
+  .form select,
+  .form textarea,
+  .emp-left input,
+  .emp-left select,
+  .emp-right input,
+  .promo-add-page .promo-field input,
+  .promo-add-page .promo-field select,
+  .promo-edit-page .promo-field input,
+  .promo-edit-page .promo-field select,
+  .inv-field input,
+  .inv-field select,
+  .inv-field textarea,
+  .category-form-field input,
+  .account-modal input,
+  .account-modal select,
+  .delivery-settings-page input
+):focus {
+  border-color: #6b9cf2;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+}
+
+.admin-container .content :is(
+  .form label,
+  .emp-left label,
+  .emp-right label,
+  .promo-add-page .promo-field label,
+  .promo-edit-page .promo-field label,
+  .inv-field > span,
+  .category-form-field,
+  .account-modal label,
+  .delivery-settings-section label
+) {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-container .content :is(
+  .padv-tabs button,
+  .inv-tabs button,
+  .inv-chips button,
+  .accounts-tabs button
+) {
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #59667b;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.admin-container .content :is(
+  .padv-tabs button:hover,
+  .inv-tabs button:hover,
+  .inv-chips button:hover,
+  .accounts-tabs button:hover
+) {
+  border-color: #cbd9ee;
+  background: #f5f8fd;
+  color: #344054;
+}
+
+.admin-container .content :is(
+  .padv-tabs .padv-active,
+  .inv-tabs button.active,
+  .inv-chips button.active,
+  .accounts-tabs button.active
+) {
+  border-color: #2563eb !important;
+  background: #2563eb !important;
+  color: #fff !important;
+}
+
+.admin-container .content :is(
+  .padv-table,
+  .category-table,
+  .orders-table,
+  .products-table,
+  .inv-table,
+  .staff-table,
+  .accounts-table,
+  .report-table
+) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-container .content :is(
+  .padv-table,
+  .category-table,
+  .orders-table,
+  .products-table,
+  .inv-table,
+  .staff-table,
+  .accounts-table,
+  .report-table
+) th {
+  border-bottom: 1px solid #e7edf4;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.admin-container .content :is(
+  .padv-table,
+  .category-table,
+  .orders-table,
+  .products-table,
+  .inv-table,
+  .staff-table,
+  .accounts-table,
+  .report-table
+) td {
+  border-bottom: 1px solid #eef2f6;
+  color: #475569;
+  font-size: 12px;
+}
+
+.admin-container .content :is(
+  .padv-table,
+  .category-table,
+  .orders-table,
+  .products-table,
+  .inv-table,
+  .staff-table,
+  .accounts-table,
+  .report-table
+) tbody tr:hover {
+  background: #fafcff;
+}
+
+.admin-container .content .padv-price {
+  color: #c2410c;
+}
+
+.admin-container .content .padv-thumb {
+  width: 58px;
+  height: 58px;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+}
+
+.admin-container .content .padv-product-name {
+  color: #263449;
+  font-size: 13px;
+}
+
+.admin-container .content :is(.padv-btn-edit, .category-edit-btn) {
+  border: 1px solid #dceafe;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #3974c5;
+}
+
+.admin-container .content :is(.padv-btn-delete, .category-delete-btn) {
+  border: 1px solid #f7dfdf;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #c75a5a;
+}
+
+.admin-container .content :is(.come-back, .emp-back, .back-btn) {
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #475569;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 4%);
+}
+
+.admin-container .content :is(.come-back, .emp-back, .back-btn):hover {
+  border-color: #cbd9ee;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.admin-container .content :is(.title-add, .emp-add-header, .promo-add-header, .promo-edit-header) {
+  margin-bottom: 20px;
+}
+
+.admin-container .content :is(.form-left, .form-right, .emp-add-form, .promo-add-form, .promo-edit-form) {
+  padding: 22px;
+}
+
+.admin-container .content .form {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 16px;
+}
+
+.admin-container .content :is(.image-upload-zone, .emp-upload) {
+  border-color: #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.admin-container .content :is(.image-upload-zone:hover, .emp-upload:hover) {
+  border-color: #6b9cf2;
+  background: #f5f8fd;
+}
+
+.admin-container .content :is(.inv-tabs button, .inv-chips button) {
+  padding: 9px 14px;
+}
+
+.admin-container .content .inv-title h2 svg {
+  color: #3974c5;
+}
+
+.admin-container .content .inv-btn.ghost {
+  border: 1px solid #dfe5ed;
+  background: #fff;
+  color: #526176;
+}
+
+.admin-container .content .inv-btn.ghost:hover:not(:disabled) {
+  border-color: #cbd9ee;
+  background: #f5f8fd;
+  color: #344054;
+}
+
+.admin-container .content .delivery-settings-heading-icon {
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #3974c5;
+}
+
+.admin-container .content .delivery-settings-section {
+  border-color: #e7edf4;
+}
+
+.admin-container .content .delivery-settings-section h2 svg {
+  color: #3974c5;
+}
+
+.admin-container .content :is(.promo-add-page .promo-actions .cancel, .promo-edit-page .promo-actions .cancel) {
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #59667b;
+}
+
+.admin-container .content :is(.promo-add-page .promo-actions .cancel, .promo-edit-page .promo-actions .cancel):hover {
+  background: #f5f8fd;
+  color: #344054;
+}
+
+.admin-container .content :is(.permissions-role-card, .account-detail-grid div) {
+  border: 1px solid #edf1f6;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.admin-container .content :is(.account-avatar, .staff-avatar) {
+  background: #eff6ff;
+  color: #3974c5;
+}
+
+.admin-container .content :is(.account-modal, .category-modal, .inv-modal) {
+  border: 1px solid #e7edf4;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgb(15 23 42 / 16%);
+}
+
+.admin-container .content :is(
+  .staff-primary-btn,
+  .category-primary-btn,
+  .accounts-primary-btn,
+  .padv-add-btn,
+  .inv-btn.primary,
+  .emp-save,
+  .title-actions .submit,
+  .report-refresh,
+  .delivery-settings-footer button,
+  .promo-add-page .promo-actions .save,
+  .promo-edit-page .promo-actions .save
+):focus-visible {
+  outline: 3px solid rgb(37 99 235 / 18%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .admin-container .content .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-container .content .form {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 12px;
+  }
+
+  .admin-container .content .detail-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .admin-container .content :is(
+    .dashboard-overview,
+    .reports-wrapper,
+    .orders-page,
+    .order-detail-page,
+    .padv-container,
+    .category-page,
+    .inv-container,
+    .staff-page,
+    .permissions-page,
+    .accounts-page,
+    .delivery-settings-page,
+    .emp-add-wrapper,
+    .add-product,
+    .promo-add-page,
+    .promo-edit-page
+  ) {
+    padding: 4px 0 24px;
+  }
+
+  .admin-container .content .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-container .content .form,
+  .admin-container .content .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-container .content :is(.form-left, .form-right, .emp-add-form, .promo-add-form, .promo-edit-form) {
+    padding: 16px;
+  }
+
+  .admin-container .content :is(.staff-page-header, .reports-header, .detail-header, .title-add) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-container .content .title-actions {
+    width: 100%;
+  }
+
+  .admin-container .content .title-actions button {
+    flex: 1;
+  }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import api from "../../services/api";
@@ -18,16 +18,6 @@ import {
   FaTag,
   FaBoxOpen,
 } from "react-icons/fa";
-
-const categories = [
-  { name: "Pizza", slug: "pizza" },
-  { name: "Gà rán", slug: "chickenvibe" },
-  { name: "Mì ý", slug: "pasta" },
-  { name: "Nui bỏ lò", slug: "baked" },
-  { name: "Khai vị", slug: "appetizer" },
-  { name: "Salad", slug: "salad" },
-  { name: "Thức uống", slug: "drink" },
-];
 
 // =========================
 // FIX HELPER: lấy giá hiển thị (hỗ trợ cả pizza lẫn sản phẩm thường)
@@ -65,7 +55,8 @@ export default function Products() {
   const canEdit = canEditCatalog(getRole());
 
   const [products, setProducts] = useState([]);
-  const [activeTab, setActiveTab] = useState("pizza");
+  const [categories, setCategories] = useState([]);
+  const [activeTab, setActiveTab] = useState("");
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("default");
@@ -89,6 +80,26 @@ export default function Products() {
     }
 
   };
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await api.get("/categories");
+        const fetchedCategories = res.data.data || [];
+        setCategories(fetchedCategories);
+        setActiveTab((current) =>
+          fetchedCategories.some((category) => category.slug === current)
+            ? current
+            : fetchedCategories[0]?.slug || ""
+        );
+      } catch (error) {
+        console.error(error);
+        toast.error(error.response?.data?.message || "Không thể tải danh mục");
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   useRealtimeRefresh(fetchProducts, "catalog:changed", true);
 

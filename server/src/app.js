@@ -19,6 +19,8 @@ const supplierRoutes = require("./routes/supplierRoute");
 const stockReceiptRoutes = require("./routes/stockReceiptRoute");
 const recipeRoutes = require("./routes/recipeRoute");
 const consumptionRoutes = require("./routes/consumptionRoute");
+const notificationRoutes = require("./routes/notificationRoute");
+const StoreNotification = require("./models/notificationModel");
 
 
 
@@ -54,6 +56,65 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
 
+const getStoreNotification = (path, method, orderType) => {
+  if (path === "/api/auth/register" && method === "POST") {
+    return {
+      title: "Khách hàng mới",
+      message: "Một khách hàng mới vừa tạo tài khoản.",
+      path: "/account",
+    };
+  }
+
+  const match = path.match(
+    /^\/api\/(orders|products|categories|inventory|stock-receipts|consumptions|recipes|suppliers|employees|accounts|delivery)(\/|$)/,
+  );
+  if (!match || (match[1] === "delivery" && /\/quote$/.test(path))) return null;
+
+  const section = match[1];
+  if (section === "orders") {
+    const details = {
+      created: {
+        title: "Có đơn hàng mới",
+        message: "Cửa hàng vừa nhận được một đơn hàng mới.",
+      },
+      cancelled: {
+        title: "Đơn hàng đã bị hủy",
+        message: "Một đơn hàng vừa bị hủy.",
+      },
+      updated: {
+        title: "Đơn hàng được cập nhật",
+        message: "Thông tin hoặc trạng thái đơn hàng vừa thay đổi.",
+      },
+    }[orderType];
+    return { ...details, path: "/orders" };
+  }
+
+  const sections = {
+    products: ["Sản phẩm", "/products"],
+    categories: ["Danh mục", "/categories"],
+    inventory: ["Kho nguyên liệu", "/inventory"],
+    "stock-receipts": ["Phiếu nhập kho", "/inventory"],
+    consumptions: ["Tiêu hao nguyên liệu", "/inventory"],
+    recipes: ["Công thức món", "/inventory"],
+    suppliers: ["Nhà cung cấp", "/inventory"],
+    employees: ["Nhân viên", "/staff"],
+    accounts: ["Tài khoản", "/account"],
+    delivery: ["Cài đặt giao hàng", "/delivery-settings"],
+  };
+  const [label, targetPath] = sections[section];
+  const action = method === "POST"
+    ? "vừa được tạo"
+    : method === "DELETE"
+      ? "vừa được xóa"
+      : "vừa được cập nhật";
+
+  return {
+    title: `${label} ${action}`,
+    message: `${label} ${action} trong cửa hàng.`,
+    path: targetPath,
+  };
+};
+
 app.use((req, res, next) => {
   res.on("finish", () => {
     if (res.statusCode < 200 || res.statusCode >= 300) return;
@@ -65,6 +126,7 @@ app.use((req, res, next) => {
 
     const path = req.originalUrl.split("?")[0];
     const emitToClients = (event, payload) => io.emit(event, payload);
+    let orderType;
 
     if (/^\/api\/(products|categories)(\/|$)/.test(path)) {
       emitToClients("catalog:changed");
@@ -78,19 +140,34 @@ app.use((req, res, next) => {
     }
 
     if (/^\/api\/orders(\/|$)/.test(path)) {
-      const type =
+      orderType =
         req.method === "POST" && /\/(checkout|pos)$/.test(path)
           ? "created"
           : req.body?.status === "cancelled" || /\/cancel$/.test(path)
             ? "cancelled"
             : "updated";
 
-      io.to("staff").emit("orders:changed", { type });
+      io.to("staff").emit("orders:changed", { type: orderType });
       if (/\/(checkout|pos|cancel|status|momo\/ipn)$/.test(path)) {
         io.to("staff").emit("dashboard:changed");
         io.to("staff").emit("inventory:changed");
         emitToClients("catalog:changed");
       }
+    }
+
+    const notification = getStoreNotification(path, req.method, orderType);
+    if (notification) {
+      void StoreNotification.create(notification)
+        .then((savedNotification) => {
+          io.to("staff").emit("store:notification", {
+            ...notification,
+            id: String(savedNotification._id),
+            createdAt: savedNotification.createdAt,
+          });
+        })
+        .catch((error) => {
+          console.error("STORE NOTIFICATION PERSISTENCE ERROR:", error);
+        });
     }
 
     if (/^\/api\/cart(\/|$)/.test(path) && req.user?.id) {
@@ -127,6 +204,7 @@ app.use("/api/suppliers", supplierRoutes);
 app.use("/api/stock-receipts", stockReceiptRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/consumptions", consumptionRoutes);
+app.use("/api/notifications", notificationRoutes);
 // ===== ERROR HANDLER =====
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;

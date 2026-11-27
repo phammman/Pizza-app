@@ -6,6 +6,7 @@ import RequireRole from './components/RequireRole';
 import Report from './pages/Report';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/products/Products';
+import Categories from './pages/products/Categories';
 import Promotion from './pages/Promotion';
 import Account from './pages/Account';
 import Staff from './pages/staff/Staff';
@@ -30,6 +31,7 @@ import DeliverySettings from "./pages/DeliverySettings";
 import ReceiptForm from './pages/inventory/ReceiptForm';
 import { ToastContainer } from "react-toastify";           
 import "react-toastify/dist/ReactToastify.css";           
+import "./style/admin-theme.css";
 
 function App() {
   return (
@@ -39,6 +41,9 @@ function App() {
           <Route path="/" element={<AdminLayout/>}>
             <Route index element={<Dashboard/>}/>
             <Route path="/products" element={<Products/>}/>
+            <Route path="/categories" element={
+              <RequireRole roles={["admin", "manager"]}><Categories/></RequireRole>
+            }/>
             <Route path="/promotion" element={<Promotion/>}/>
             <Route path="/report" element={<Report/>}/>
             <Route path="/inventory" element={<Inventory/>}/>

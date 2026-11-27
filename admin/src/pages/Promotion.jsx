@@ -92,145 +92,179 @@ export default function Promotions() {
   return (
     <div className="promo-list-page">
       <div className="promo-list-header">
-        <div>
-          <h2>Quản lý khuyến mãi</h2>
-          <span>{filteredPromos.length} chương trình đang hiển thị</span>
+        <div className="promo-list-heading">
+          <span className="promo-heading-icon" aria-hidden="true">
+            <FaTag />
+          </span>
+          <div>
+            <span className="promo-list-eyebrow">MARKETING / ƯU ĐÃI</span>
+            <h1>Quản lý khuyến mãi</h1>
+            <p>Theo dõi mức giảm giá và thời hạn ưu đãi sản phẩm.</p>
+          </div>
         </div>
 
-        <Link to="/addPromotion" className="promo-add-btn">
-          <FaPlus />
-          <span>Tạo khuyến mãi</span>
-        </Link>
-      </div>
-
-      <div className="promo-list-toolbar">
-        <div className="promo-search-box">
-          <FaSearch />
-          <input
-            placeholder="Tìm sản phẩm khuyến mãi..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="promo-list-header-actions">
+          <span className="promo-count-pill">
+            {filteredPromos.length} chương trình đang hiển thị
+          </span>
+          <Link to="/addPromotion" className="promo-add-btn">
+            <FaPlus />
+            <span>Tạo khuyến mãi</span>
+          </Link>
         </div>
       </div>
 
-      <div className="promo-table-wrap">
-        <table className="promo-table">
-          <thead>
-            <tr>
-              <th>Sản phẩm</th>
-              <th>Loại/Mức giảm</th>
-              <th>Giá</th>
-              <th>Hạn</th>
-              <th>Trạng thái</th>
-              <th></th>
-            </tr>
-          </thead>
+      <section className="promo-list-panel" aria-label="Danh sách khuyến mãi">
+        <div className="promo-list-toolbar">
+          <div>
+            <h2>Danh sách ưu đãi</h2>
+            <p>Các sản phẩm đang có chương trình khuyến mãi.</p>
+          </div>
+          <div className="promo-toolbar-controls">
+            <div className="promo-search-box">
+              <FaSearch aria-hidden="true" />
+              <input
+                aria-label="Tìm sản phẩm khuyến mãi"
+                placeholder="Tìm sản phẩm khuyến mãi..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <span className="promo-results-count">
+              {filteredPromos.length} kết quả
+            </span>
+          </div>
+        </div>
 
-          <tbody>
-            {filteredPromos.length > 0 ? (
-              filteredPromos.map((promo) => {
-                const endDate = promo.promotion?.endDate || null;
-                const isActive = isPromotionActive(promo.promotion);
-                const basePrice = getBasePrice(promo);
-                const discountedPrice = getDiscountedPrice(basePrice, promo.promotion);
+        <div className="promo-table-wrap">
+          <table className="promo-table">
+            <thead>
+              <tr>
+                <th scope="col">Sản phẩm</th>
+                <th scope="col">Loại / mức giảm</th>
+                <th scope="col">Giá ưu đãi</th>
+                <th scope="col">Thời hạn</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
 
-                return (
-                  <tr key={promo._id} className="promo-table-row">
-                    <td>
-                      <div className="promo-product-cell">
-                        <img src={promo.image} alt={promo.name} />
-                        <div className="promo-product-info">
-                          <strong>{promo.name}</strong>
-                          {promo.sizes?.length > 0 && (
-                            <span>
-                              Pizza - {promo.sizes.map((s) => s.size).join(" / ")}
-                            </span>
+            <tbody>
+              {filteredPromos.length > 0 ? (
+                filteredPromos.map((promo) => {
+                  const endDate = promo.promotion?.endDate || null;
+                  const isActive = isPromotionActive(promo.promotion);
+                  const basePrice = getBasePrice(promo);
+                  const discountedPrice = getDiscountedPrice(basePrice, promo.promotion);
+
+                  return (
+                    <tr key={promo._id} className="promo-table-row">
+                      <td>
+                        <div className="promo-product-cell">
+                          <img src={promo.image} alt={promo.name} />
+                          <div className="promo-product-info">
+                            <strong>{promo.name}</strong>
+                            {promo.sizes?.length > 0 && (
+                              <span>
+                                Pizza - {promo.sizes.map((s) => s.size).join(" / ")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="promo-value-badge">
+                          <FaTag aria-hidden="true" />
+                          {formatPromoValue(promo.promotion)}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="promo-price-cell">
+                          {isActive ? (
+                            <>
+                              <span className="promo-original-price">
+                                {basePrice.toLocaleString("vi-VN")}đ
+                              </span>
+                              <strong>
+                                {Math.round(discountedPrice).toLocaleString("vi-VN")}đ
+                              </strong>
+                            </>
+                          ) : (
+                            <strong className="promo-expired-price">
+                              {basePrice.toLocaleString("vi-VN")}đ
+                            </strong>
                           )}
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="promo-value-badge">
-                        <FaTag />
-                        {formatPromoValue(promo.promotion)}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="promo-price-cell">
-                        {isActive ? (
-                          <>
-                            <span className="promo-original-price">
-                              {basePrice.toLocaleString("vi-VN")}đ
-                            </span>
-                            <strong>
-                              {Math.round(discountedPrice).toLocaleString("vi-VN")}đ
-                            </strong>
-                          </>
+                      </td>
+                      <td>
+                        {endDate ? (
+                          <div className="promo-expiry-cell">
+                            <span>{new Date(endDate).toLocaleDateString("vi-VN")}</span>
+                            <span>{new Date(endDate).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
+                          </div>
                         ) : (
-                          <strong className="promo-expired-price">
-                            {basePrice.toLocaleString("vi-VN")}đ
-                          </strong>
+                          <span className="promo-no-expiry">Không giới hạn</span>
                         )}
-                      </div>
-                    </td>
-                    <td>
-                      {endDate ? (
-                        <div className="promo-expiry-cell">
-                          <span>{new Date(endDate).toLocaleDateString("vi-VN")}</span>
-                          <span>{new Date(endDate).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
-                        </div>
-                      ) : (
-                        <span className="promo-no-expiry">Không giới hạn</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className={`promo-status ${isActive ? "is-active" : "is-expired"}`}>
-                        {isActive ? "Hoạt động" : "Hết hạn"}
-                      </span>
-                    </td>
+                      </td>
+                      <td>
+                        <span className={`promo-status ${isActive ? "is-active" : "is-expired"}`}>
+                          <span className="promo-status-dot" aria-hidden="true" />
+                          {isActive ? "Hoạt động" : "Hết hạn"}
+                        </span>
+                      </td>
 
-                    <td>
-                      <div className="promo-row-actions">
-                        <button
-                          className="promo-view-btn"
-                          onClick={() => setDetailPromo(promo)}
-                          title="Xem chi tiết khuyến mãi"
-                        >
-                          <FaEye />
-                          {/* <span>Chi tiết</span> */}
-                        </button>
-                        <Link
-                          className="promo-edit-btn"
-                          to={`/editPromotion/${promo._id}`}
-                          title="Sửa khuyến mãi"
-                        >
-                          <FaEdit />
-                          {/* <span>Sửa</span> */}
-                        </Link>
-                        <button
-                          className="promo-delete-btn"
-                          onClick={() => handleDeletePromo(promo._id)}
-                          title="Xóa khuyến mãi"
-                        >
-                          <FaTrash />
-                          {/* <span>Xóa</span> */}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={6} className="promo-empty">
-                  Chưa có khuyến mãi nào
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                      <td>
+                        <div className="promo-row-actions">
+                          <button
+                            className="promo-view-btn"
+                            onClick={() => setDetailPromo(promo)}
+                            title="Xem chi tiết khuyến mãi"
+                            aria-label={`Xem chi tiết khuyến mãi ${promo.name}`}
+                          >
+                            <FaEye />
+                          </button>
+                          <Link
+                            className="promo-edit-btn"
+                            to={`/editPromotion/${promo._id}`}
+                            title="Sửa khuyến mãi"
+                            aria-label={`Sửa khuyến mãi ${promo.name}`}
+                          >
+                            <FaEdit />
+                          </Link>
+                          <button
+                            className="promo-delete-btn"
+                            onClick={() => handleDeletePromo(promo._id)}
+                            title="Xóa khuyến mãi"
+                            aria-label={`Xóa khuyến mãi ${promo.name}`}
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="promo-empty">
+                    <span className="promo-empty-icon" aria-hidden="true">
+                      <FaTag />
+                    </span>
+                    <strong>
+                      {search ? "Không tìm thấy khuyến mãi phù hợp" : "Chưa có khuyến mãi nào"}
+                    </strong>
+                    <span>
+                      {search
+                        ? "Hãy thử tìm bằng tên sản phẩm hoặc loại giảm giá khác."
+                        : "Tạo khuyến mãi để bắt đầu áp dụng ưu đãi cho sản phẩm."}
+                    </span>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {detailPromo && (
         <div className="promo-modal-backdrop" onClick={() => setDetailPromo(null)}>

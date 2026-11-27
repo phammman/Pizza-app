@@ -1,6 +1,5 @@
 import LogoImg from "../assets/logo.png";
 import { NavLink } from "react-router-dom";
-import Noti from "../assets/noti.png";
 import {
   FaChevronRight,
   FaFacebookF,
@@ -17,7 +16,13 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-main">
         <section className="footer-brand">
-          <img src={LogoImg} alt="Pizzeria Pizza & More" className="footer-logo" />
+          <div className="footer-brand-lockup">
+            <img src={LogoImg} alt="" className="footer-logo" />
+            <div className="footer-brand-copy">
+              <strong>Manax</strong>
+              <span>PIZZA &amp; MORE</span>
+            </div>
+          </div>
           <p className="footer-description">
             Mang hương vị pizza Ý đích thực đến với mọi nhà. Tươi ngon mỗi ngày!
           </p>
@@ -36,7 +41,7 @@ export default function Footer() {
           <div className="footer-phone-row">
             <a className="footer-phone" href="tel:19006066">
               <FaPhone aria-hidden="true" />
-              <strong>1900 6066</strong>
+              <strong>0923656195</strong>
             </a>
             <span className="footer-hours">(9:30 - 21:30)</span>
           </div>
@@ -76,7 +81,6 @@ export default function Footer() {
             <span title="TikTok"><FaTiktok /></span>
             <span title="YouTube"><FaYoutube /></span>
           </div>
-          <img src={Noti} alt="Đã thông báo Bộ Công Thương" className="footer-notification" />
         </section>
       </div>
       <div className="footer-bottom">

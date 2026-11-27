@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Category = require("../models/categoryModel");
+const Product = require("../models/productModel");
 const { verifyToken, requireRole } = require("../middlewares/authMiddleware");
 
 const canManageCategories = [
@@ -12,7 +13,15 @@ const canManageCategories = [
 // ================== CREATE ==================
 router.post("/", ...canManageCategories, async (req, res) => {
   try {
-    const { name, slug } = req.body;
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const slug = typeof req.body.slug === "string" ? req.body.slug.trim() : "";
+
+    if (!name || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      return res.status(400).json({
+        success: false,
+        message: "Tên và slug danh mục không hợp lệ",
+      });
+    }
 
     const category = await Category.create({ name, slug });
 
@@ -21,9 +30,11 @@ router.post("/", ...canManageCategories, async (req, res) => {
       data: category,
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(error.code === 11000 ? 409 : 500).json({
       success: false,
-      message: error.message,
+      message: error.code === 11000
+        ? "Slug danh mục đã tồn tại"
+        : error.message,
     });
   }
 });
@@ -69,20 +80,56 @@ router.get("/:id", async (req, res) => {
 // ================== UPDATE ==================
 router.put("/:id", ...canManageCategories, async (req, res) => {
   try {
+    const updateData = {};
+    if (req.body.name !== undefined) {
+      updateData.name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+      if (!updateData.name) {
+        return res.status(400).json({
+          success: false,
+          message: "Tên danh mục không hợp lệ",
+        });
+      }
+    }
+    if (req.body.slug !== undefined) {
+      updateData.slug = typeof req.body.slug === "string" ? req.body.slug.trim() : "";
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(updateData.slug)) {
+        return res.status(400).json({
+          success: false,
+          message: "Slug danh mục không hợp lệ",
+        });
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Không có thông tin danh mục để cập nhật",
+      });
+    }
+
     const updated = await Category.findByIdAndUpdate(
       req.params.id,
-      req.body,
-      { new: true }
+      updateData,
+      { new: true, runValidators: true }
     );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy danh mục",
+      });
+    }
 
     res.json({
       success: true,
       data: updated,
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(error.code === 11000 ? 409 : 500).json({
       success: false,
-      message: error.message,
+      message: error.code === 11000
+        ? "Slug danh mục đã tồn tại"
+        : error.message,
     });
   }
 });
@@ -91,7 +138,23 @@ router.put("/:id", ...canManageCategories, async (req, res) => {
 // ================== DELETE ==================
 router.delete("/:id", ...canManageCategories, async (req, res) => {
   try {
-    await Category.findByIdAndDelete(req.params.id);
+    const category = await Category.findById(req.params.id);
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy danh mục",
+      });
+    }
+
+    const productCount = await Product.countDocuments({ category: category._id });
+    if (productCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Không thể xóa danh mục đang có ${productCount} sản phẩm`,
+      });
+    }
+
+    await category.deleteOne();
 
     res.json({
       success: true,

@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trang chủ Client - Manax Pizza &amp; More</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-width: 0;
+      margin: 0;
+      overflow-x: hidden;
+      color: #151515;
+      background: #fff;
+      font-family: "Be Vietnam Pro", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    a { color: inherit; }
+
+    .header-shell { border-bottom: 1px solid #e3e3e3; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      max-width: 1440px;
+      height: 65px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      background: #fff;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .logo-icon {
+      flex: 0 0 auto;
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+    }
+    .brand-copy { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+    .brand-copy strong {
+      color: #b5121b;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+    .brand-copy span {
+      color: #686868;
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+    .search-wrapper { position: relative; flex: 1; max-width: 780px; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 2px 2px 10px;
+      border: 1px solid #dfdfdf;
+      border-radius: 32px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .096);
+    }
+    .search-icon { width: 22px; height: 22px; flex: 0 0 auto; color: #626262; }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #3a3a3a;
+      font-size: .875rem;
+    }
+    .search-box input::placeholder { color: #6d6d6d; }
+    .search-box button {
+      min-width: 110px;
+      height: 40px;
+      border: 0;
+      border-radius: 20px;
+      background: #1e9c4b;
+      color: #fff;
+      font-weight: 700;
+    }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .delivery-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 20px;
+      border: 0;
+      border-right: 2px solid #e2e2e2;
+      background: #fff;
+      color: #1f1f1f;
+      font-size: .92rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .delivery-icon { width: 40px; height: 40px; color: #038937; }
+    .delivery-text span { color: #888; font-weight: 300; }
+    .header-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 5px;
+      border: 1px solid #d7f0e3;
+      border-radius: 999px;
+      background: #e4f7ee;
+      color: #078c50;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .header-login-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border-radius: 50%;
+      background: #078c50;
+      color: #fff;
+    }
+    .header-login-icon svg { width: 22px; height: 22px; }
+    .header-login-arrow { width: 18px; height: 18px; margin-right: 5px; }
+
+    .topbar {
+      padding: 5px;
+      background: #0a8d42;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+    }
+    .menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 1440px;
+      height: 50px;
+      margin: 0 auto;
+      padding: 0;
+      overflow: hidden;
+      list-style: none;
+      white-space: nowrap;
+    }
+    .menu li { display: flex; align-items: center; }
+    .menu-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+    }
+    .menu-item.active {
+      background: #fff;
+      color: #0a8d42;
+      box-shadow: 0 8px 16px rgba(0,0,0,.08);
+    }
+    .menu-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+    .cart-menu-item { margin-left: 4px; }
+    .cart-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 18px;
+      background: #fff;
+      color: #0d8c42;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    }
+    .cart-icon { width: 22px; height: 22px; }
+
+    .slider {
+      width: 95%;
+      height: 470px;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.2);
+    }
+    .slider-track { display: flex; height: 100%; transition: transform .5s ease; }
+    .slider-track img { display: block; flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; }
+
+    .product-section h2 {
+      margin: 3% 0 0 5%;
+      color: #111;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: normal;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin: 2% 5% 5%;
+    }
+    .product-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-self: center;
+      width: 270px;
+      max-width: 100%;
+      height: 400px;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      border: 1px solid #f1eee9;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .product-card img {
+      display: block;
+      flex: 0 0 170px;
+      width: 100%;
+      height: 170px;
+      margin: 6px 0 8px;
+      border-radius: 20px;
+      object-fit: contain;
+    }
+    .product-card h3 {
+      display: -webkit-box;
+      flex: 0 0 24px;
+      height: 24px;
+      margin: 0 0 2px;
+      overflow: hidden;
+      color: #151515;
+      font-size: 19px;
+      line-height: 1.15;
+      text-overflow: ellipsis;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+    }
+    .product-card .description {
+      display: -webkit-box;
+      flex: 0 0 18px;
+      height: 18px;
+      margin: 0;
+      overflow: hidden;
+      color: #777;
+      font-size: 12px;
+      line-height: 1.5;
+      text-overflow: ellipsis;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+    }
+    .product-bottom {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #ededed;
+    }
+    .price-panel {
+      height: 60px;
+      margin-bottom: 20px;
+      padding: 7px 10px 9px;
+      border-radius: 14px;
+      background: #fff4ed;
+    }
+    .price-label { color: #777; font-size: 12px; }
+    .price-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .current-price { color: #ec2d22; font-size: 23px; font-weight: 800; line-height: 1; white-space: nowrap; }
+    .action-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 10px; }
+    .starting-price { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 6px; color: #777; font-size: 12px; }
+    .tag-icon { width: 19px; height: 19px; flex: 0 0 auto; color: #2c9954; }
+    .starting-price span { display: flex; flex-direction: column; white-space: nowrap; }
+    .starting-price strong { color: #197940; font-size: 14px; line-height: 1.15; }
+    .buy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      gap: 5px;
+      min-width: 92px;
+      height: 40px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 999px;
+      background: #2a9d55;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 16px rgba(42,157,85,.22);
+    }
+    .buy-icon { width: 15px; height: 15px; }
+    .more-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 35px;
+      margin: -20px 10% 2%;
+      border-radius: 30px;
+      background: #f0efef;
+      color: #025421;
+      font-size: 16px;
+      text-decoration: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+
+    .footer { background: linear-gradient(115deg, #075e3d, #087442); color: #f5fff8; }
+    .footer-main {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.35fr) repeat(3, minmax(135px, 1fr)) minmax(145px, .9fr);
+      gap: clamp(18px, 2vw, 32px);
+      width: min(1280px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 36px 0 30px;
+    }
+    .footer-brand, .footer-column, .footer-social-column { display: flex; flex-direction: column; align-items: flex-start; }
+    .footer-brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .footer-logo {
+      display: block;
+      flex: 0 0 58px;
+      width: 58px;
+      height: 58px;
+      padding: 4px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .footer-brand-copy { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+    .footer-brand-copy strong { color: #fff; font-size: 1.55rem; font-weight: 900; letter-spacing: .04em; line-height: 1; }
+    .footer-brand-copy span { color: rgba(255,255,255,.82); font-size: .58rem; font-weight: 700; letter-spacing: .18em; line-height: 1; }
+    .footer-description { max-width: 300px; margin: 10px 0 18px; color: rgba(255,255,255,.9); font-size: 14px; line-height: 1.55; }
+    .footer-services { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .footer-service { display: flex; align-items: center; gap: 9px; color: rgba(255,255,255,.94); font-size: 13px; line-height: 1.5; }
+    .footer-service + .footer-service { padding-left: 16px; border-left: 1px solid rgba(255,255,255,.35); }
+    .footer-service-icon {
+      display: grid;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.13);
+      color: #c5f4d5;
+    }
+    .footer-service-icon svg { width: 19px; height: 19px; }
+    .footer-phone-row { display: flex; align-items: center; gap: 12px; }
+    .footer-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 28px;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      font-size: 16px;
+      text-decoration: none;
+      box-shadow: 0 3px 0 rgba(255,255,255,.8);
+    }
+    .footer-phone svg { width: 16px; height: 16px; }
+    .footer-hours { color: rgba(255,255,255,.88); font-size: 12px; white-space: nowrap; }
+    .footer-column h3, .footer-social-column h3 {
+      margin: 4px 0 16px;
+      color: #f8fff9;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .footer-column a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: rgba(255,255,255,.9);
+      font-size: 13px;
+      line-height: 1.45;
+      text-decoration: none;
+    }
+    .footer-chevron { width: 10px; height: 10px; flex: 0 0 10px; margin-top: 5px; }
+    .footer-socials { display: flex; align-items: center; gap: 12px; }
+    .footer-socials span {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.14);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .footer-socials svg { width: 16px; height: 16px; }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 58px;
+      padding: 14px max(24px, calc((100% - 1280px) / 2));
+      border-top: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,55,34,.35);
+      color: rgba(255,255,255,.82);
+      font-size: 12px;
+    }
+    .footer-categories { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.72); font-size: 11px; text-transform: uppercase; }
+    .footer-categories i { width: 5px; height: 5px; border-radius: 50%; background: #35c778; }
+
+    @media (max-width: 1200px) {
+      .footer-main { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
+      .footer-brand { grid-row: span 2; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header-shell">
+    <div class="header">
+      <a class="brand-link" href="#" aria-label="Manax Pizza & More">
+        <img class="logo-icon" src="../src/assets/logo.png" alt="">
+        <span class="brand-copy"><strong>Manax</strong><span>PIZZA &amp; MORE</span></span>
+      </a>
+
+      <div class="search-wrapper">
+        <form class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"></circle><path d="m16.2 16.2 5 5"></path></svg>
+          <input type="search" placeholder="Tìm kiếm pizza, đồ ăn, thức uống..." aria-label="Tìm kiếm">
+          <button type="button">Tìm kiếm</button>
+        </form>
+      </div>
+
+      <div class="header-tools">
+        <button class="delivery-btn" type="button">
+          <svg class="delivery-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h25v23H4zM29 21h8l7 8v7H29z"></path><circle cx="14" cy="38" r="4"></circle><circle cx="37" cy="38" r="4"></circle></svg>
+          <span class="delivery-text"><b>Giao hàng</b><br><span>Bạn ở đâu ?</span></span>
+        </button>
+        <a class="header-user" href="#">
+          <span class="header-login-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M4 21c.4-4.1 3.2-6.3 8-6.3s7.6 2.2 8 6.3z"></path></svg></span>
+          <span>Đăng nhập</span>
+          <svg class="header-login-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7"></path></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="topbar" aria-label="Danh mục chính">
+    <ul class="menu">
+      <li><a class="menu-item active" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"></path></svg><span>Trang chủ</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 19 14-14M7 7h.01M17 17h.01"></path><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg><span>Khuyến mãi</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 14.5 20.8 4l-1.6 14.4-6.1 2.1-2.2-5.3-4.8 3.4-1.6-2.2 4.2-4.2z"></path><circle cx="11" cy="13" r="1" fill="#0a8d42"></circle></svg><span>Pizza</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.3 3.5c2-1.2 4.3-.1 4.6 2.1.3 2-1.3 3.4-3 4.1l5.5 5.5c.7-1.7 2.1-3.3 4.1-3 2.2.3 3.3 2.6 2.1 4.6-1.5 2.5-4 4.1-7.1 3.6-2.6-.4-7.2-5-7.6-7.6-.5-3.1 1.1-5.6 3.6-7.1z"></path></svg><span>Gà ngon Vibe</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9h18v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm2 6h14v4H5zm2-12h2v4H7zm4-1h2v5h-2zm4 1h2v4h-2z"></path></svg><span>Nui bỏ lò</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4c4 0 4 4 8 4s4-4 8-4v3c-4 0-4 4-8 4S8 7 4 7zm0 7c4 0 4 4 8 4s4-4 8-4v3c-4 0-4 4-8 4s-4-4-8-4z"></path></svg><span>Mì ý</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm5 10h6v8H9z"></path></svg><span>Khai vị</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 7.2 2 12.5c0 3.9 2.8 6.5 6.4 6.5H10c1.3 0 2-.8 2-1.8 0-.8-.5-1.3-1-1.7-.5-.4-.8-.8-.8-1.4 0-.8.6-1.4 1.4-1.4h2.5c3.9 0 7-2.7 7-6.3C21.1 6 16.9 3 12 3z"></path><circle cx="7" cy="10" r="1"></circle><circle cx="11" cy="7" r="1"></circle><circle cx="16" cy="8" r="1"></circle></svg><span>Salad</span></a></li>
+      <li><a class="menu-item" href="#"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 4h12l-1 16H7zM9 2v3m6-3v3M8 9h8"></path></svg><span>Thức uống</span></a></li>
+      <li class="cart-menu-item"><a class="cart-wrapper" href="#"><svg class="cart-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="9" cy="20" r="1.8"></circle><circle cx="18" cy="20" r="1.8"></circle></svg><span>Giỏ hàng</span></a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section class="slider" aria-label="Banner trang chủ">
+      <div class="slider-track">
+        <img src="../src/assets/banner.png" alt="">
+        <img src="../src/assets/banner2.png" alt="">
+        <img src="../src/assets/banner3.png" alt="">
+        <img src="../src/assets/banner.png" alt="">
+      </div>
+    </section>
+    <div id="product-sections"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <section class="footer-brand">
+        <div class="footer-brand-lockup">
+          <img class="footer-logo" src="../src/assets/logo.png" alt="">
+          <div class="footer-brand-copy"><strong>Manax</strong><span>PIZZA &amp; MORE</span></div>
+        </div>
+        <p class="footer-description">Mang hương vị pizza Ý đích thực đến với mọi nhà. Tươi ngon mỗi ngày!</p>
+        <div class="footer-services">
+          <div class="footer-service"><span class="footer-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h12v11H3zM15 10h4l3 4v3h-7z"></path><circle cx="7" cy="19" r="2"></circle><circle cx="18" cy="19" r="2"></circle></svg></span><span>Giao hàng<br>nhanh chóng</span></div>
+          <div class="footer-service"><span class="footer-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 13H3v5h4v-5zm16 0h1v5h-4v-5zm-4 7h-5"></path></svg></span><span>Hỗ trợ<br>24/7</span></div>
+        </div>
+        <div class="footer-phone-row">
+          <a class="footer-phone" href="tel:19006066"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 2.8 9.5 2l2.1 5-2.3 1.7a15 15 0 0 0 6 6l1.7-2.3 5 2.1-.8 2.9a3 3 0 0 1-3.2 2.2C10 18.7 5.3 14 4.4 6a3 3 0 0 1 2.2-3.2z"></path></svg><strong>0923656195</strong></a>
+          <span class="footer-hours">(9:30 - 21:30)</span>
+        </div>
+      </section>
+      <nav class="footer-column" aria-label="Giới thiệu">
+        <h3>Giới thiệu</h3>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Hệ thống nhà hàng</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Câu chuyện thương hiệu</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Tin tức và sự kiện</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Tuyển dụng</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Liên hệ</a>
+      </nav>
+      <nav class="footer-column" aria-label="Hỗ trợ khách hàng">
+        <h3>Hỗ trợ khách hàng</h3>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Hướng dẫn mua hàng</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách giao hàng</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách bảo mật</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Điều khoản sử dụng</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>FAQ</a>
+      </nav>
+      <nav class="footer-column" aria-label="Chính sách">
+        <h3>Chính sách</h3>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách đổi trả</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách bảo hành</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách thanh toán</a>
+        <a href="#"><svg class="footer-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="m3 1 5 5-5 5"></path></svg>Chính sách khách hàng thân thiết</a>
+      </nav>
+      <section class="footer-social-column">
+        <h3>Kết nối với chúng tôi</h3>
+        <div class="footer-socials" aria-label="Mạng xã hội">
+          <span aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h4V4h-4c-3 0-5 2-5 5v2H6v4h3v7h4v-7h4l1-4h-5V9c0-.7.3-1 1-1z"></path></svg></span>
+          <span aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r="1" fill="currentColor"></circle></svg></span>
+          <span aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3h4c.3 2.4 1.5 3.8 4 4v4c-1.7 0-3.3-.5-4.5-1.4v6.2a6 6 0 1 1-6-6h1v4h-1a2 2 0 1 0 2 2z"></path></svg></span>
+          <span aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8a3 3 0 0 0-2-2c-1.8-.5-8-.5-8-.5s-6.2 0-8 .5a3 3 0 0 0-2 2A31 31 0 0 0 1.5 12 31 31 0 0 0 2 16a3 3 0 0 0 2 2c1.8.5 8 .5 8 .5s6.2 0 8-.5a3 3 0 0 0 2-2 31 31 0 0 0 .5-4 31 31 0 0 0-.5-4zM10 15V9l5 3z"></path></svg></span>
+        </div>
+      </section>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Pizzeria Pizza &amp; More. All rights reserved.</span>
+      <div class="footer-categories"><span>Pizza</span><i></i><span>Pasta</span><i></i><span>Salad</span><i></i><span>Drinks</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const categories = [
+      {
+        title: "Pizza",
+        items: [
+          ["Pizza nhiệt đới", "Pizza Hải Sản", 100000, "1791212829881-pizza_PNG44095 (1).png"],
+          ["Pizza Bò BBQ", "Pizza Bò BBQ", 100000, "1791213553223-pizza_PNG7151.png"],
+          ["Pizza Phô Mai Cay", "Pizza Phô Mai", 125000, "1791213721072-pizza_PNG43987.png"],
+          ["Pizza Xúc Xích Phô Mai", "Pizza Bò BBQ thơm ngon với sốt đặc biệt", 90000, "1791213740959-pizza_PNG43998.png"]
+        ]
+      },
+      {
+        title: "Gà Vibe",
+        items: [
+          ["Gà Giòn Vị Cay", "Gà rán giòn", 120000, "1791214343440-fried_chicken_PNG14074.png"],
+          ["Gà Rán Siêu Giòn", "Gà cay Hàn", 130000, "1791214363649-fried_chicken_PNG14096.png"],
+          ["Cánh Gà Chiên Mắm", "Gà BBQ", 200000, "1791214389551-fried_chicken_PNG97921.png"],
+          ["Gà Rán Phô Mai", "Gà mật ong", 145000, "1791214413401-fried_chicken_PNG97924.png"]
+        ]
+      },
+      {
+        title: "Mì Ý",
+        items: [
+          ["Mì Ý Sốt Bò Bằm", "Pasta Carbonara", 150000, "1791214666801-pasta_PNG3.png"],
+          ["Mì Ý Sốt Cà Basic", "Pasta Bò Bằm", 50000, "1791214693352-pasta_PNG4.png"],
+          ["Mì Ý Sốt Phô Mai", "Pasta Hải Sản", 80000, "1791214712510-pasta_PNG51.png"],
+          ["Pasta Sốt Hàn", "Pasta Phô Mai", 150000, "1791214809758-pasta_PNG98608.png"]
+        ]
+      },
+      {
+        title: "Nui bỏ lò",
+        items: [
+          ["Nui Xào Cay", "Bánh mì bơ tỏi", 145000, "1791216602162-ai-generated-pasta-with-tomato-sauce-on-a-transparent-background-ai-png.webp"],
+          ["Nui Xốt Ý", "Bánh mì phô mai", 130000, "1791216615556-3-NUOI-XAO-HAI-SAN.png"],
+          ["Nui Xào Bò", "Bánh mì xúc xích", 160000, "1791216636820-z578534814373605712d6630177939c567960bf3cdb9e7-4812.jpg"],
+          ["Nui Xào Hải Sản", "Bánh mì thịt nguội", 20000, "1791216665571-nui_xao_hs_hq.png"]
+        ]
+      },
+      {
+        title: "Khai vị",
+        items: [
+          ["Mỳ Xáo Hải Sản", "Khoai tây chiên", 100000, "1791216426396-a-top-view-plate-of-fried-noodles-with-meats-and-vegetables-isolated-on-a-transparent-background-png.webp"],
+          ["Bánh Rán Đậu Đỏ", "Xúc xích", 23000, "1791216463829-pngtree-fresh-tasty-pancakes-with-berries-and-syrup-png-image_13394970.png"],
+          ["Xúc Xích", "Nuggets", 45000, "1791216479132-xuc-xich.png"],
+          ["Bắp Xào Bơ", "Phô mai que", 57000, "1791216900531-Ngo-chien.jpg"]
+        ]
+      },
+      {
+        title: "Salad",
+        items: [
+          ["Salad Thập Cẩm", "Salad cá ngừ", 90000, "1791215779007-lettuce_PNG26.png"],
+          ["Salad Cà Chua Bi", "Salad gà", 56000, "1791216044555-fresh-salad-isolated-on-transparent-background-png.webp"],
+          ["Salad Sốt Mè Rang", "Salad rau", 230000, "1791216066300-delicious-spinach-salad-with-fresh-png.webp"],
+          ["Salad Sốt Hải Sản", "Salad trứng", 190000, "1791216151842-black-bowl-with-salad-isolated-on-a-transparent-background-png.png"]
+        ]
+      },
+      {
+        title: "Thức uống",
+        items: [
+          ["Coca Cola", "Coca Cola", 20000, "1791215629288-new-coca-cola-0.33L.jpg"],
+          ["Pepsi", "Pepsi", 25000, "1791215326604-Pepsi-Lon-235ml-1.png"],
+          ["Red Bull", "Trà đào", 25000, "1791215559378-R.png"],
+          ["Fanta Cam", "Nước cam", 15000, "1791215423307-z-2_202411041431130825.jpg"]
+        ]
+      }
+    ];
+
+    const formatPrice = (price) => `${new Intl.NumberFormat("vi-VN").format(price)}đ`;
+    const sections = document.getElementById("product-sections");
+    const sliderTrack = document.querySelector(".slider-track");
+    let activeSlide = 0;
+    window.setInterval(() => {
+      activeSlide += 1;
+      sliderTrack.style.transform = `translateX(-${activeSlide * 100}%)`;
+      if (activeSlide === 3) {
+        window.setTimeout(() => {
+          sliderTrack.style.transition = "none";
+          activeSlide = 0;
+          sliderTrack.style.transform = "translateX(0)";
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              sliderTrack.style.transition = "transform .5s ease";
+            });
+          });
+        }, 500);
+      }
+    }, 3000);
+
+    sections.innerHTML = categories.map((category, categoryIndex) => `
+      <section class="product-section" aria-labelledby="category-${categoryIndex}">
+        <h2 id="category-${categoryIndex}">${category.title}</h2>
+        <div class="product-grid">
+          ${category.items.map(([name, description, price, image]) => `
+            <article class="product-card">
+              <img src="../../server/uploads/${encodeURIComponent(image).replace(/%2F/g, "/")}" alt="${name}">
+              <h3>${name}</h3>
+              <p class="description">${description}</p>
+              <div class="product-bottom">
+                <div class="price-panel">
+                  <span class="price-label">Giá bán</span>
+                  <div class="price-line"><strong class="current-price">${formatPrice(price)}</strong></div>
+                </div>
+                <div class="action-row">
+                  <div class="starting-price">
+                    <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 13 11 22 2 13V4h9z"></path><circle cx="7" cy="8" r="1.5"></circle></svg>
+                    <span>Giá chỉ từ<strong>${formatPrice(price)}</strong></span>
+                  </div>
+                  <button class="buy-button" type="button"><svg class="buy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path></svg>Mua ngay →</button>
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+        <a class="more-link" href="#">Xem thêm →</a>
+      </section>
+    `).join("");
+  </script>
+</body>
+</html>

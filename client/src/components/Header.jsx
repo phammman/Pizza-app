@@ -374,9 +374,11 @@ export default function Header() {
         <div className="header">
           <Link to="/" className="brand-link">
             <div className="brand-text">
-            <img className="logo-icon" src={LogoImg} alt="Logo" />
-              {/* <strong>PeManax</strong>
-              <span>PIZZA &amp; MORE</span> */}
+              <img className="logo-icon" src={LogoImg} alt="" />
+              <div className="brand-copy">
+                <strong>Manax</strong>
+                <span>PIZZA &amp; MORE</span>
+              </div>
             </div>
           </Link>
 
